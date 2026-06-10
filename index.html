@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ελληνικά Κάθε Μέρα · Daily Greek</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181c2e; --card: #1e2238; --border: #252a45;
+    --accent: #4f7fff; --purple: #9b82fc; --gold: #f5c842; --text: #e8eaf6;
+    --muted: #7b83a6; --dim: #4a5070; --success: #3ecf8e; --danger: #ff5c7a; --r: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui,-apple-system,sans-serif; min-height: 100vh; padding: 28px 16px 60px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-family: Georgia,serif; font-size: 2rem; font-weight: 700; background: linear-gradient(135deg,var(--accent),var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px; }
+  header p { color: var(--dim); font-size: .85rem; letter-spacing: .05em; }
+  .wrap { max-width: 740px; margin: 0 auto; }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+  .topic { background: var(--surface); border: 2px solid var(--border); color: var(--muted); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: .83rem; font-weight: 600; transition: all .15s; }
+  .topic:hover { border-color: var(--accent); color: var(--accent); }
+  .topic.active { border-color: var(--purple); background: #2a2560; color: #b8aaff; }
+  .gen-btn { display: block; margin: 0 auto 32px; background: linear-gradient(135deg,var(--accent),var(--purple)); color: #fff; border: none; border-radius: 12px; padding: 13px 40px; font-size: 1rem; font-weight: 700; cursor: pointer; letter-spacing: .03em; }
+  .gen-btn:hover { opacity: .88; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 22px 24px; margin-bottom: 16px; }
+  .card.accent { border-color: #2a3060; }
+  .slabel { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--purple); margin-bottom: 12px; }
+  .tag { display: inline-block; background: #1e2550; color: #7c9fff; border-radius: 5px; padding: 2px 9px; font-size: .73rem; font-weight: 700; margin-right: 6px; letter-spacing: .07em; text-transform: uppercase; }
+  .lesson-title { font-family: Georgia,serif; font-size: 1.4rem; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+  .greek-subtitle { font-family: Georgia,serif; font-size: 1.05rem; color: var(--muted); margin-bottom: 14px; }
+  .prose { font-size: .93rem; line-height: 1.8; color: #b0b5d0; }
+  .grammar-h { font-family: Georgia,serif; font-size: 1.15rem; color: var(--text); font-weight: 700; margin-bottom: 14px; }
+  .gbox { background: #111525; border-left: 3px solid var(--purple); border-radius: 0 8px 8px 0; padding: 12px 16px; margin-bottom: 10px; }
+  .gbox .gk { font-family: Georgia,serif; font-size: 1.08rem; color: var(--gold); margin-bottom: 3px; }
+  .gbox .rom { font-size: .88rem; color: var(--muted); font-style: italic; margin-bottom: 6px; }
+  .gbox .note { font-size: .88rem; color: #9da5c8; line-height: 1.6; }
+  .rule-box { background: #1a1e35; border: 1px solid #3a4060; border-radius: 8px; padding: 12px 16px; font-size: .9rem; color: #b8aaff; line-height: 1.7; margin-top: 4px; }
+  .vrow { display: grid; grid-template-columns: 1fr 2fr; gap: 4px 20px; padding: 11px 0; border-bottom: 1px solid var(--card); }
+  .vrow:last-child { border-bottom: none; }
+  .vgk { font-family: Georgia,serif; font-size: 1.12rem; color: var(--gold); }
+  .vpron { font-size: .76rem; color: var(--dim); margin-top: 2px; }
+  .vtr { color: #9da5c8; font-size: .9rem; margin-bottom: 3px; }
+  .vex { font-family: Georgia,serif; font-size: .86rem; color: var(--muted); font-style: italic; }
+  .vextr { font-size: .8rem; color: var(--dim); }
+  .pass-title { font-family: Georgia,serif; font-size: 1.1rem; color: var(--gold); font-weight: 700; margin-bottom: 14px; }
+  .pass-text { font-family: Georgia,serif; font-size: 1.07rem; line-height: 2.1; color: var(--text); margin-bottom: 14px; }
+  .show-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 7px; padding: 6px 16px; cursor: pointer; font-size: .82rem; margin-bottom: 12px; }
+  .show-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pass-tr { font-size: .92rem; line-height: 1.75; color: var(--muted); margin-bottom: 12px; }
+  .pass-note { font-size: .82rem; color: var(--dim); font-style: italic; border-top: 1px solid var(--card); padding-top: 12px; }
+  .ex-item { background: var(--card); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+  .ex-prompt { font-family: Georgia,serif; font-size: 1.02rem; margin-bottom: 6px; color: var(--text); }
+  .ex-hint { font-size: .78rem; color: var(--dim); margin-bottom: 10px; }
+  .ex-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 13px; color: var(--text); font-family: Georgia,serif; font-size: 1rem; outline: none; margin-bottom: 8px; }
+  .ex-input:focus { border-color: var(--accent); }
+  .check-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 7px; padding: 6px 18px; cursor: pointer; font-size: .83rem; font-weight: 600; }
+  .check-btn:hover { background: #1e2d5a; }
+  .feedback { margin-top: 10px; padding: 8px 12px; border-radius: 7px; font-size: .88rem; display: none; }
+  .feedback.correct { display: block; background: #0f2f22; color: var(--success); }
+  .feedback.wrong { display: block; background: #2a1122; color: var(--danger); }
+  .footer-hint { text-align: center; color: #2a2f4a; font-size: .75rem; margin-top: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ελληνικά Κάθε Μέρα</h1>
+  <p>Daily Greek · Intermediate–Advanced · Open in any browser</p>
+</header>
+<div class="wrap">
+  <div class="topics" id="topics">
+    <button class="topic active" data-t="random">🎲 Surprise me</button>
+    <button class="topic" data-t="subjunctive">📐 Subjunctive & να</button>
+    <button class="topic" data-t="conditionals">🔀 Conditionals</button>
+    <button class="topic" data-t="passive">🔄 Passive Voice</button>
+    <button class="topic" data-t="participles">📎 Participles</button>
+    <button class="topic" data-t="idioms">💬 Idioms</button>
+    <button class="topic" data-t="vocabulary">📚 Advanced Vocab</button>
+    <button class="topic" data-t="register">🎩 Register</button>
+    <button class="topic" data-t="aspect">⏳ Aspect</button>
+    <button class="topic" data-t="culture">🏛️ Culture</button>
+    <button class="topic" data-t="prepositions">🔗 Prepositions</button>
+    <button class="topic" data-t="numbers">🔢 Numbers & Time</button>
+    <button class="topic" data-t="negation">🚫 Negation</button>
+    <button class="topic" data-t="questions">❓ Questions</button>
+    <button class="topic" data-t="diminutives">🤏 Diminutives</button>
+    <button class="topic" data-t="pronouns">👤 Pronouns</button>
+    <button class="topic" data-t="reported_speech">💭 Reported Speech</button>
+    <button class="topic" data-t="word_order">📝 Word Order</button>
+  </div>
+  <button class="gen-btn" id="genBtn" onclick="generate()">Generate Today's Lesson</button>
+  <div id="output"></div>
+  <div class="footer-hint">Save this file to your Mac · open with Safari or Chrome · καλή συνέχεια!</div>
+</div>
+<script>
+var topic = "random";
+document.querySelectorAll(".topic").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".topic").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    topic = btn.dataset.t;
+  });
+});
+
+var LESSONS = {
+  subjunctive: {
+    lessonTitle: "The Subjunctive Mood & the Particle να",
+    greekTitle: "Η υποτακτική έγκλιση και το μόριο «να»",
+    tags: ["Grammar","B2","Mood","Verbs"],
+    focus: "The particle να is the gateway to the subjunctive in Modern Greek — it introduces wishes, intentions, commands, and dependent clauses. Unlike the indicative, the subjunctive does not assert that something is happening; it frames it as desired, possible, or contingent. Getting comfortable with να is one of the single biggest leaps an intermediate learner can make.",
+    grammar: { title: "How να Works: Aspect & Person", points: [
+      { gk:"Θέλω να φύγω.", rom:"I want to leave.", note:"Να + aorist stem φύγ- frames leaving as a single, complete intended act." },
+      { gk:"Θέλω να φεύγω κάθε πρωί.", rom:"I want to leave every morning.", note:"Να + present stem φεύγ- frames it as habitual. Same verb, different aspect, different meaning." },
+      { gk:"Πρέπει να πας.", rom:"You must go.", note:"Πρέπει is impersonal and always takes να. The person is encoded in the verb that follows." },
+      { gk:"Ας φάμε!", rom:"Let's eat!", note:"Ας + subjunctive is used for 1st-person suggestions and 3rd-person permission." }
+    ], rule: "Core rule: να never changes form. What changes is the stem of the verb that follows — present (imperfective) for ongoing/habitual, aorist (perfective) for single/completed. This aspectual choice is the heart of the Greek verb system." },
+    vocabulary: [
+      { gk:"πρέπει", pron:"PRE-pi", pos:"impersonal verb", tr:"must, ought to", ex:"Πρέπει να φας κάτι πριν βγεις.", exTr:"You must eat something before you go out." },
+      { gk:"μπορώ", pron:"bo-RO", pos:"verb", tr:"can, to be able to", ex:"Μπορείς να με βοηθήσεις;", exTr:"Can you help me?" },
+      { gk:"αφήνω", pron:"a-FI-no", pos:"verb", tr:"to let, to allow", ex:"Άφησέ με να μιλήσω.", exTr:"Let me speak." },
+      { gk:"αρνούμαι", pron:"ar-NU-me", pos:"verb (deponent)", tr:"to refuse", ex:"Αρνείται να συνεργαστεί.", exTr:"He refuses to cooperate." },
+      { gk:"αποφασίζω", pron:"a-po-fa-SI-zo", pos:"verb", tr:"to decide", ex:"Αποφάσισα να μείνω.", exTr:"I decided to stay." }
+    ],
+    passage: { title:"Μια δύσκολη απόφαση", gk:"Ο Γιώργης ήθελε να φύγει από την Αθήνα εδώ και χρόνια. Ήξερε ότι έπρεπε να αλλάξει τη ζωή του, αλλά αρνιόταν να το παραδεχτεί. Κάθε βράδυ έλεγε στον εαυτό του: «Αύριο αποφασίζω.» Μια μέρα, η φίλη του η Σοφία του είπε: «Άσε με να σε βοηθήσω να φτιάξεις ένα σχέδιο.» Τελικά, αποφάσισαν να φύγουν μαζί.", tr:"Giorgis had wanted to leave Athens for years. He knew he had to change his life, but he refused to admit it. Every evening he said to himself: 'Tomorrow I'll decide.' One day his friend Sofia said: 'Let me help you make a plan.' In the end, they decided to leave together.", note:"Notice αρνιόταν να το παραδεχτεί — the imperfect expresses repeated refusal, while aorist stem inside the να-clause marks admission as a discrete act." },
+    exercises: [
+      { prompt:"Translate: 'She doesn't want to wait.'", answer:"Δεν θέλει να περιμένει.", hint:"Use present stem — waiting is conceived as ongoing." },
+      { prompt:"Translate: 'You must call her tomorrow.'", answer:"Πρέπει να της τηλεφωνήσεις αύριο.", hint:"Use aorist stem for a single future call." },
+      { prompt:"Fill in: «Αρνούμαι ________ αυτό.» (to accept, aorist stem: παραδεχτ-)", answer:"να το παραδεχτώ", hint:"1st person singular aorist subjunctive of παραδέχομαι." },
+      { prompt:"Translate: 'Let her do whatever she wants.'", answer:"Ας κάνει ό,τι θέλει.", hint:"Use ας for 3rd-person permission." }
+    ],
+    culture:"The particle να descends directly from ancient Greek ἵνα, a conjunction introducing purpose and wish clauses. Over centuries of spoken Greek, ἵνα eroded phonetically into να — a two-letter particle that now carries most of the weight the ancient Greeks spread across multiple moods and tenses. When you use να, you participate in a 2,500-year-old grammatical tradition."
+  },
+
+  conditionals: {
+    lessonTitle: "If Only… Greek Conditional Sentences",
+    greekTitle: "Οι υποθετικές προτάσεις",
+    tags: ["Grammar","B2–C1","Conditionals","Syntax"],
+    focus: "Greek conditionals divide into real, potential, and unreal (counterfactual) types — each with its own tense and mood combination. Mastering them allows you to speculate, regret, and hypothesise with precision. English speakers often struggle because Greek marks these distinctions more explicitly.",
+    grammar: { title: "Three Types of Conditional", points: [
+      { gk:"Αν έχεις χρόνο, πάμε.", rom:"If you have time, let's go.", note:"Real conditional: αν + present indicative → present/future. The speaker considers the condition genuinely possible." },
+      { gk:"Αν είχες χρόνο, θα πηγαίναμε.", rom:"If you had time, we would go.", note:"Unreal present: αν + past imperfect → θα + past imperfect. The condition is not currently true." },
+      { gk:"Αν είχες έρθει, θα το έβλεπες.", rom:"If you had come, you would have seen it.", note:"Unreal past: the condition was not true in the past." },
+      { gk:"Αν τύχει να τον δεις, πες του να με πάρει.", rom:"If you happen to see him, tell him to call me.", note:"αν τύχει να is idiomatic: 'if it happens that / should you happen to' — very natural in spoken Greek." }
+    ], rule: "Key marker for unreal conditionals: θα in the main clause + a past tense. When you see θα + imperfect/aorist after an αν-clause with past tense, it is counterfactual." },
+    vocabulary: [
+      { gk:"εκτός αν", pron:"ek-TOS an", pos:"conjunction", tr:"unless", ex:"Θα έρθω, εκτός αν βρέχει.", exTr:"I'll come, unless it rains." },
+      { gk:"αλλιώς", pron:"al-YOS", pos:"adverb", tr:"otherwise, or else", ex:"Φύγε τώρα, αλλιώς θα αργήσεις.", exTr:"Leave now, otherwise you'll be late." },
+      { gk:"σε περίπτωση που", pron:"se pe-RI-pto-si pu", pos:"phrase", tr:"in case, in the event that", ex:"Φέρε ομπρέλα σε περίπτωση που βρέξει.", exTr:"Bring an umbrella in case it rains." },
+      { gk:"μακάρι", pron:"ma-KA-ri", pos:"particle", tr:"I wish, if only", ex:"Μακάρι να είχα περισσότερο χρόνο.", exTr:"If only I had more time." },
+      { gk:"υπό την προϋπόθεση ότι", pron:"i-PO tin pro-i-PO-the-si O-ti", pos:"formal phrase", tr:"on the condition that, provided that", ex:"Θα συμφωνήσω, υπό την προϋπόθεση ότι αλλάξετε τους όρους.", exTr:"I'll agree, provided you change the terms." }
+    ],
+    passage: { title:"Αν μπορούσα να επιστρέψω", gk:"Αν μπορούσα να γυρίσω πίσω στα είκοσί μου, θα έκανα πολλά πράγματα διαφορετικά. Θα σπούδαζα γλώσσες από νωρίς και θα ταξίδευα περισσότερο. Αν είχα ακούσει τις συμβουλές της μητέρας μου, θα είχα αποφύγει πολλά λάθη. Μακάρι να μπορούσε κανείς να ξέρει τότε όσα ξέρει αργότερα. Αλλά αλλιώς δεν μαθαίνουμε.", tr:"If I could go back to my twenties, I would do many things differently. I would have studied languages early and travelled more. If I had listened to my mother's advice, I would have avoided many mistakes. If only one could know then what one knows later. But otherwise we don't learn.", note:"Notice μακάρι να μπορούσε — μακάρι triggers the imperfect to express an unfulfillable wish about the present. It is stronger and more wistful than a simple conditional." },
+    exercises: [
+      { prompt:"Translate: 'If it rains, we'll stay home.'", answer:"Αν βρέξει, θα μείνουμε σπίτι.", hint:"Real conditional: αν + aorist → θα + future." },
+      { prompt:"Translate: 'If I were rich, I would travel the world.'", answer:"Αν ήμουν πλούσιος, θα ταξίδευα σε όλο τον κόσμο.", hint:"Unreal present: αν + past imperfect → θα + past imperfect." },
+      { prompt:"Fill in: «Φέρε νερό ________ (in case) διψάσεις.»", answer:"σε περίπτωση που", hint:"The phrase for 'in case' in Greek." },
+      { prompt:"Translate: 'If only I had studied more!'", answer:"Μακάρι να είχα διαβάσει περισσότερο!", hint:"Use μακάρι + past perfect for an unfulfilled past wish." }
+    ],
+    culture:"The Greek subjunctive mood and its conditional uses reflect a philosophical tradition that prized the distinction between the real and the possible. Aristotle's logic rested on exactly this divide: what is (τὸ ὄν), what could be (τὸ δυνατόν), and what cannot be (τὸ ἀδύνατον). Modern Greek conditionals are the living grammatical heir of that ancient framework."
+  },
+
+  passive: {
+    lessonTitle: "Who's Acting? The Greek Passive Voice",
+    greekTitle: "Παθητική φωνή — Ποιος ενεργεί;",
+    tags: ["Grammar","B2","Voice","Verbs"],
+    focus: "The passive voice in Modern Greek also covers deponent verbs (passive in form, active in meaning), reflexive meanings, and reciprocal actions. Understanding the passive is essential for formal Greek and for a large class of very common everyday verbs.",
+    grammar: { title: "Passive Formation & Deponent Verbs", points: [
+      { gk:"Το βιβλίο γράφτηκε από τον Καζαντζάκη.", rom:"The book was written by Kazantzakis.", note:"Standard passive: agent introduced by από. Γράφτηκε is the aorist passive of γράφω." },
+      { gk:"Η πόρτα ανοίγεται στις εννιά.", rom:"The door opens at nine.", note:"Passive form can mean 'is opened' (by someone) or describe a state. Context disambiguates." },
+      { gk:"Έρχομαι αμέσως.", rom:"I'm coming right away.", note:"Έρχομαι is a deponent verb — passive in form, active in meaning. Never say *έρχω." },
+      { gk:"Αγαπιούνται πολύ.", rom:"They love each other very much.", note:"Passive form with reciprocal meaning. Greek often uses the passive to express 'each other'." }
+    ], rule: "Watch for deponent verbs — passive in form, active in meaning, and very common: έρχομαι (come), κάθομαι (sit), θυμάμαι (remember), φοβάμαι (fear), χρειάζομαι (need), αισθάνομαι (feel)." },
+    vocabulary: [
+      { gk:"θυμάμαι", pron:"THI-ma-me", pos:"deponent verb", tr:"to remember", ex:"Θυμάμαι καλά εκείνη την ημέρα.", exTr:"I remember that day well." },
+      { gk:"χρειάζομαι", pron:"khri-A-zo-me", pos:"deponent verb", tr:"to need", ex:"Χρειάζομαι τη βοήθειά σου.", exTr:"I need your help." },
+      { gk:"αισθάνομαι", pron:"es-THA-no-me", pos:"deponent verb", tr:"to feel", ex:"Αισθάνομαι κουρασμένος σήμερα.", exTr:"I feel tired today." },
+      { gk:"γίνομαι", pron:"YI-no-me", pos:"deponent verb", tr:"to become, to happen", ex:"Τι γίνεται; — Τίποτα, όλα καλά.", exTr:"What's happening? — Nothing, all good." },
+      { gk:"δέχομαι", pron:"THE-kho-me", pos:"deponent verb", tr:"to accept, to receive", ex:"Δέχομαι την πρότασή σου.", exTr:"I accept your proposal." }
+    ],
+    passage: { title:"Στο ιατρείο", gk:"Η Ελένη αισθανόταν άσχημα εδώ και μέρες. Χρειαζόταν έναν γιατρό, αλλά φοβόταν. Τελικά πήγε και εξετάστηκε προσεκτικά. «Χρειάζεστε ξεκούραση», της είπε ο γιατρός. «Δέχεστε να μείνετε στο σπίτι μία βδομάδα;» Η Ελένη γέλασε. «Αυτό δεν γίνεται», είπε. Αλλά τελικά ακούστηκε.", tr:"Eleni had been feeling unwell for days. She needed a doctor but was afraid. In the end she went and was examined carefully. 'You need rest,' the doctor told her. 'Will you agree to stay home for a week?' Eleni laughed. 'That's not possible,' she said. But in the end she listened.", note:"Γίνεται is one of the most versatile words in colloquial Greek: it can mean 'it happens', 'it's possible', 'it's done', or 'what's going on?' — always deponent, always passive in form, always active in meaning." },
+    exercises: [
+      { prompt:"Translate: 'I need more time.'", answer:"Χρειάζομαι περισσότερο χρόνο.", hint:"Deponent verb — passive form, active meaning." },
+      { prompt:"Translate: 'The letter was sent yesterday.'", answer:"Το γράμμα στάλθηκε χθες.", hint:"Aorist passive of στέλνω." },
+      { prompt:"Fill in: «________ (I feel) πολύ καλύτερα σήμερα.»", answer:"Αισθάνομαι", hint:"Deponent verb for 'to feel'." },
+      { prompt:"Translate: 'They greet each other every day.'", answer:"Χαιρετιούνται κάθε μέρα.", hint:"Use the passive form of χαιρετώ with reciprocal meaning." }
+    ],
+    culture:"The deponent verbs of Modern Greek are a direct inheritance from ancient Greek, which had a rich 'middle voice' alongside active and passive. The middle voice expressed actions done for oneself or involving oneself — it collapsed into the passive over centuries, but its semantic flavour lives on in deponents like έρχομαι and θυμάμαι."
+  },
+
+  idioms: {
+    lessonTitle: "Speaking Like a Greek — Idioms & Fixed Phrases",
+    greekTitle: "Εκφράσεις και ιδιωτισμοί",
+    tags: ["Idioms","C1","Colloquial","Culture"],
+    focus: "Idiomatic fluency is what separates the textbook speaker from the natural one. Greek is rich in colourful fixed expressions rooted in the body, the sea, and everyday life. Today's lesson focuses on idioms you'll actually hear in conversation.",
+    grammar: { title: "How Greek Idioms Work", points: [
+      { gk:"Μου κόπηκαν τα γόνατα.", rom:"My knees gave way. (I was terrified.)", note:"Body-part idioms are common: the dative μου (to me) marks the experiencer." },
+      { gk:"Τα έχω θάψει.", rom:"Lit. I've buried them. → I've given up on it.", note:"Θάβω (to bury) used metaphorically for letting go of hope or a project." },
+      { gk:"Έχει πέσει μέσα.", rom:"Lit. He's fallen inside. → He got it exactly right.", note:"Πέφτω μέσα = to guess correctly. Πέφτω έξω = to be wrong." },
+      { gk:"Βγάζω άκρη.", rom:"To make sense of something, to figure it out.", note:"Literal meaning: to bring out an edge/end. Idiomatic: to reach a conclusion, to understand." }
+    ], rule: "Many Greek idioms are not translatable word-for-word — learn them as frozen chunks. Look for patterns: body parts (χέρι, πόδι, μάτι, καρδιά), animals, and verbs of physical action used metaphorically." },
+    vocabulary: [
+      { gk:"βγάζω άκρη", pron:"VGA-zo AK-ri", pos:"idiom", tr:"to make sense of something, to figure it out", ex:"Δεν μπορώ να βγάλω άκρη με αυτόν.", exTr:"I can't make heads or tails of him." },
+      { gk:"τρώω το κεφάλι κάποιου", pron:"TRO-o to ke-FA-li", pos:"idiom", tr:"to nag someone to death", ex:"Μου τρώει το κεφάλι με αυτό το θέμα.", exTr:"She's been nagging me to death about this." },
+      { gk:"πιάνω τόπο", pron:"PIA-no TO-po", pos:"idiom", tr:"to be effective, to have an effect", ex:"Τα λόγια σου δεν πιάνουν τόπο μαζί του.", exTr:"Your words have no effect on him." },
+      { gk:"κάνω πίσω", pron:"KA-no PI-so", pos:"idiom", tr:"to back down, to step back", ex:"Δεν κάνω πίσω τώρα.", exTr:"I'm not backing down now." },
+      { gk:"παίζει ρόλο", pron:"PE-zi RO-lo", pos:"idiom", tr:"it matters, it makes a difference", ex:"Δεν παίζει ρόλο τι θα πουν.", exTr:"It doesn't matter what they'll say." },
+      { gk:"ανοίγω την καρδιά μου", pron:"a-NI-go tin kar-DIA mu", pos:"idiom", tr:"to open up, to confide", ex:"Μου άνοιξε την καρδιά του.", exTr:"He opened up to me." }
+    ],
+    passage: { title:"Μια συζήτηση ανάμεσα σε φίλους", gk:"— Έχεις βγάλει άκρη με αυτή την υπόθεση; — Καθόλου. Μου τρώει το κεφάλι εδώ και μέρες. — Άκουσε, αν δεν παίζει ρόλο η γνώμη μου, κάνω πίσω. — Ό,τι πεις, αλλά θα ήθελα να μου ανοίξεις την καρδιά σου. — Εντάξει. Πιάνει τόπο ό,τι σου λέω;", tr:"'Have you figured out this matter?' 'Not at all. It's been nagging at me for days.' 'Look, if my opinion doesn't matter, I'll back off.' 'Whatever you say, but I'd like you to open up to me.' 'Alright. Does anything I tell you actually get through to you?'", note:"Six idioms from today's lesson appear in entirely natural dialogue. These expressions are not formal or literary — they are the everyday fabric of spoken Greek." },
+    exercises: [
+      { prompt:"Translate: 'She can't figure out what he wants.'", answer:"Δεν μπορεί να βγάλει άκρη με αυτό που θέλει.", hint:"Use βγάζω άκρη." },
+      { prompt:"Translate: 'It doesn't matter to me.'", answer:"Δεν μου παίζει ρόλο.", hint:"Use παίζει ρόλο with the dative μου." },
+      { prompt:"What does «Μου κόπηκαν τα γόνατα» mean idiomatically?", answer:"I was terrified / my knees gave way with fear.", hint:"Think of the physical reaction to fear." },
+      { prompt:"Translate: 'He opened up to her about his problems.'", answer:"Της άνοιξε την καρδιά του για τα προβλήματά του.", hint:"Use ανοίγω την καρδιά μου with indirect object." }
+    ],
+    culture:"Greek idiomatic language is deeply connected to maritime culture. To 'lose the rudder' (χάνω το τιμόνι) means to lose control of one's life; to 'drop anchor' (ρίχνω άγκυρα) means to settle down. Even landlocked city-dwellers in Athens use these nautical expressions unselfconsciously — the sea is always present in the Greek imagination."
+  },
+
+  vocabulary: {
+    lessonTitle: "Words That Open Doors — High-Register Vocabulary",
+    greekTitle: "Λεξιλόγιο υψηλού επιπέδου",
+    tags: ["Vocabulary","C1","Register","Written Greek"],
+    focus: "Advanced Greek fluency requires familiarity with vocabulary that sits between everyday colloquial speech and formal written language. These words appear in quality journalism, serious fiction, and educated conversation — knowing them signals genuine linguistic maturity.",
+    grammar: { title: "Recognising Word Families", points: [
+      { gk:"αναμφίβολα → αμφιβολία → αμφιβάλλω", rom:"undoubtedly → doubt → to doubt", note:"Recognising the root αμφι- (on both sides, doubly) unlocks the whole family at once." },
+      { gk:"ανεξάρτητος → εξάρτηση → εξαρτώμαι", rom:"independent → dependence → to depend", note:"The prefix αν- negates; εξ- adds 'out of'. Spotting morphemes multiplies your vocabulary passively." },
+      { gk:"εντούτοις / ωστόσο / παρ' όλα αυτά", rom:"nevertheless / however / despite all this", note:"These discourse connectors are essential for sophisticated argument. Far more elegant than αλλά alone." },
+      { gk:"διαφαίνεται ότι…", rom:"It appears / is becoming apparent that…", note:"Formal alternative to φαίνεται. Common in journalism and academic writing." }
+    ], rule: "Invest in prefixes: α-/αν- (not), συν- (together), εκ-/εξ- (out), κατα- (down/against), παρα- (beside/beyond), αντι- (against), υπο- (under), υπερ- (over). With these, you can decode thousands of words you've never seen." },
+    vocabulary: [
+      { gk:"εντούτοις", pron:"en-DU-tis", pos:"adverb (formal)", tr:"nevertheless, yet, however", ex:"Η κατάσταση ήταν δύσκολη· εντούτοις, συνέχισε.", exTr:"The situation was difficult; nevertheless, she continued." },
+      { gk:"αναμφίβολα", pron:"a-nam-FI-vo-la", pos:"adverb", tr:"undoubtedly, without doubt", ex:"Αυτό είναι αναμφίβολα το καλύτερο βιβλίο της χρονιάς.", exTr:"This is undoubtedly the best book of the year." },
+      { gk:"επιδεικνύω", pron:"e-pi-thik-NI-o", pos:"verb (formal)", tr:"to demonstrate, to display", ex:"Επέδειξε μεγάλη υπομονή.", exTr:"He displayed great patience." },
+      { gk:"διαφαίνεται", pron:"thia-FE-ne-te", pos:"verb (formal)", tr:"it appears, it is becoming apparent", ex:"Διαφαίνεται ότι η κατάσταση θα βελτιωθεί.", exTr:"It appears that the situation will improve." },
+      { gk:"αδιαμφισβήτητα", pron:"a-thia-am-fis-vi-TI-ta", pos:"adverb", tr:"indisputably, unquestionably", ex:"Είναι αδιαμφισβήτητα η πιο ταλαντούχα παίκτρια.", exTr:"She is indisputably the most talented player." },
+      { gk:"ωστόσο", pron:"o-STO-so", pos:"conjunction", tr:"however, yet, nonetheless", ex:"Διαφωνώ· ωστόσο, σέβομαι την άποψή σου.", exTr:"I disagree; however, I respect your view." }
+    ],
+    passage: { title:"Απόσπασμα από άρθρο γνώμης", gk:"Η σύγχρονη ελληνική κοινωνία αντιμετωπίζει αναμφίβολα σημαντικές προκλήσεις. Διαφαίνεται, ωστόσο, μια αλλαγή νοοτροπίας στη νεότερη γενιά. Εντούτοις, οι δομικές αδυναμίες παραμένουν. Αδιαμφισβήτητα, η εκπαίδευση αποτελεί το κλειδί — και αυτό επιδεικνύουν τα στοιχεία σε κάθε διεθνή έρευνα.", tr:"Modern Greek society undoubtedly faces significant challenges. A shift in mentality among the younger generation is, however, becoming apparent. Nevertheless, the structural weaknesses remain. Indisputably, education is the key — and the data demonstrates this in every international survey.", note:"Notice how the four adverbs structure the argument — they are not decorative but load-bearing: each signals a shift in the logical direction of the argument." },
+    exercises: [
+      { prompt:"Replace αλλά with a more formal equivalent: «Διαφωνώ, αλλά καταλαβαίνω.»", answer:"Διαφωνώ, ωστόσο καταλαβαίνω.", hint:"Ωστόσο or εντούτοις both work here." },
+      { prompt:"Translate: 'It is becoming apparent that they were right.'", answer:"Διαφαίνεται ότι είχαν δίκιο.", hint:"Use διαφαίνεται + ότι-clause." },
+      { prompt:"What does the prefix αν- mean in αναμφίβολα?", answer:"It means 'not' or 'without' — negating αμφιβολία (doubt).", hint:"Greek prefix αν- negates, like English 'un-' or 'in-'." },
+      { prompt:"Translate: 'She undoubtedly deserves the prize.'", answer:"Αναμφίβολα αξίζει το βραβείο.", hint:"Adverb goes before or after the subject — both positions are natural." }
+    ],
+    culture:"The formal register of Modern Greek absorbed many archaic forms during the 19th-century 'language war' (γλωσσικό ζήτημα) between καθαρεύουσα (purist Greek) and δημοτική (living speech). Demotic won officially in 1976, but the formal vocabulary — words like εντούτοις, διαφαίνεται, επιδεικνύω — remains embedded in educated usage. Learning this layer is partly learning Greek history."
+  },
+
+  register: {
+    lessonTitle: "How You Say It — Register in Modern Greek",
+    greekTitle: "Ύφος και γλωσσικό επίπεδο",
+    tags: ["Register","C1","Pragmatics","Sociolinguistics"],
+    focus: "Greek is highly register-sensitive: the same idea is expressed very differently in a casual text message versus a business email versus a formal letter. Misjudging register is one of the most common errors of advanced learners — getting it right is what makes you sound truly fluent.",
+    grammar: { title: "Key Register Contrasts", points: [
+      { gk:"Γεια! / Χαίρετε. / Σας χαιρετώ.", rom:"Hey! / Hello (formal). / I greet you (very formal).", note:"Three levels for the same greeting. Γεια is universal and casual; Χαίρετε is safe in professional contexts; Σας χαιρετώ appears in formal letters." },
+      { gk:"Θέλω να πω... / Θα ήθελα να επισημάνω...", rom:"I want to say... / I would like to point out...", note:"The conditional θα ήθελα is the workhorse of polite Greek. It softens and elevates any request." },
+      { gk:"Στείλε μου. / Μπορείς να μου στείλεις; / Θα ήταν δυνατό να μου αποστείλετε;", rom:"Send me. / Can you send me? / Would it be possible to send me?", note:"Notice also the vocabulary shift: colloquial στέλνω → formal αποστέλλω. Verbs often have formal doublets." },
+      { gk:"Τέλεια! / Πολύ καλά. / Άριστα. / Κατανοητόν.", rom:"Perfect! / Very good. / Excellent. / Understood (formal).", note:"Responses also shift register. Κατανοητόν is very stiff; Τέλεια is millennial and casual." }
+    ], rule: "Register elevator: (1) switch bare imperatives to θα ήθελα + να; (2) replace colloquial verbs with formal doublets (στέλνω→αποστέλλω); (3) use Σας-forms; (4) open and close formally (Αγαπητέ/ή… Με εκτίμηση)." },
+    vocabulary: [
+      { gk:"αποστέλλω", pron:"a-po-STEL-o", pos:"verb (formal)", tr:"to send (formal of στέλνω)", ex:"Σας αποστέλλω το έγγραφο συνημμένο.", exTr:"I am sending you the document as an attachment." },
+      { gk:"επικοινωνώ", pron:"e-pi-ki-no-NO", pos:"verb", tr:"to communicate, to contact", ex:"Παρακαλώ επικοινωνήστε μαζί μας.", exTr:"Please contact us." },
+      { gk:"επισημαίνω", pron:"e-pi-si-ME-no", pos:"verb (formal)", tr:"to point out, to note", ex:"Θα ήθελα να επισημάνω μια σημαντική λεπτομέρεια.", exTr:"I would like to point out an important detail." },
+      { gk:"εν κατακλείδι", pron:"en ka-ta-KLI-thi", pos:"phrase (formal)", tr:"in conclusion, to sum up", ex:"Εν κατακλείδι, η πρότασή μας είναι η εξής.", exTr:"In conclusion, our proposal is as follows." },
+      { gk:"κατά συνέπεια", pron:"KA-ta si-NE-pe-a", pos:"phrase", tr:"consequently, as a result", ex:"Κατά συνέπεια, δεν μπορούμε να προχωρήσουμε.", exTr:"Consequently, we cannot proceed." },
+      { gk:"με εκτίμηση", pron:"me ek-TI-mi-si", pos:"closing phrase", tr:"yours sincerely, with respect", ex:"Με εκτίμηση, Παναγιώτης Παπαδόπουλος.", exTr:"Yours sincerely, Panagiotis Papadopoulos." }
+    ],
+    passage: { title:"Επαγγελματικό email", gk:"Αγαπητή κυρία Νικολάου, σας αποστέλλω το συνημμένο αρχείο σχετικά με το αίτημά σας. Θα ήθελα να επισημάνω ότι τα στοιχεία αφορούν το οικονομικό έτος 2024. Κατά συνέπεια, τυχόν αλλαγές θα πρέπει να εγκριθούν εκ νέου. Εν κατακλείδι, παραμένω στη διάθεσή σας για οποιαδήποτε διευκρίνιση. Με εκτίμηση.", tr:"Dear Ms. Nikolaou, I am sending you the attached file regarding your request. I would like to point out that the data pertains to the fiscal year 2024. Consequently, any changes will need to be re-approved. In conclusion, I remain at your disposal for any clarification. Yours sincerely.", note:"Every phrase has a colloquial equivalent: αποστέλλω→στέλνω, επισημάνω→πω, κατά συνέπεια→άρα. Switching between them is the skill." },
+    exercises: [
+      { prompt:"Make more formal: «Στείλε μου τα έγγραφα σήμερα.»", answer:"Θα ήταν δυνατό να μου αποστείλετε τα έγγραφα σήμερα;", hint:"Add θα ήταν δυνατό, switch to αποστέλλω, use plural Σας-form." },
+      { prompt:"What is the formal Greek closing for a business letter?", answer:"Με εκτίμηση", hint:"The equivalent of 'Yours sincerely'." },
+      { prompt:"Replace άρα with a formal connector: «Υπήρξε πρόβλημα, άρα δεν μπορούμε να συνεχίσουμε.»", answer:"Υπήρξε πρόβλημα, κατά συνέπεια δεν μπορούμε να συνεχίσουμε.", hint:"Κατά συνέπεια is the formal equivalent of άρα." },
+      { prompt:"Translate formally: 'I would like to point out that the deadline has passed.'", answer:"Θα ήθελα να επισημάνω ότι η προθεσμία έχει παρέλθει.", hint:"Use θα ήθελα να + επισημάνω." }
+    ],
+    culture:"Greece's diglossia — the coexistence of formal and informal registers — is more extreme than in most European countries, a legacy of the 19th-century καθαρεύουσα controversy. Even today, legal documents and some church language retain archaic forms that everyday speakers find difficult. A well-educated Greek essentially operates in two overlapping language systems simultaneously."
+  },
+
+  aspect: {
+    lessonTitle: "The Engine of the Greek Verb — Aspect",
+    greekTitle: "Η ποιότητα της πράξης: αόριστος vs παρατατικός",
+    tags: ["Grammar","B2–C1","Aspect","Verbs"],
+    focus: "Aspect — the distinction between a completed, bounded action and an ongoing, habitual, or repeated one — is arguably the most important concept in Modern Greek grammar. It operates throughout the verb system: in the present, past, and subjunctive. English has aspect too, but Greek makes it obligatory and systematic.",
+    grammar: { title: "Perfective vs Imperfective: The Core Contrast", points: [
+      { gk:"Έγραψα το γράμμα. / Έγραφα το γράμμα.", rom:"I wrote the letter (done). / I was writing the letter (in progress).", note:"Aorist (έγραψα) = completed, whole, single event. Imperfect (έγραφα) = ongoing, in-progress, or habitual past action." },
+      { gk:"Γράφω κάθε μέρα. / Θα γράψω αύριο.", rom:"I write every day. / I will write tomorrow.", note:"Present = imperfective (habitual). Future with θα + aorist stem = single future event (perfective)." },
+      { gk:"Να γράφεις! / Να γράψεις!", rom:"Keep writing! (habit) / Write it! (do it once)", note:"Even in the subjunctive/imperative, aspect distinguishes a habitual command from a one-time instruction." },
+      { gk:"Τον ήξερα χρόνια. / Τον γνώρισα το 2010.", rom:"I knew him for years. / I met him in 2010.", note:"Ήξερα (imperfect) = ongoing state. Γνώρισα (aorist) = the single moment of meeting." }
+    ], rule: "Quick test: can you insert 'once' or 'suddenly'? → Aorist. Can you insert 'used to', 'kept', or 'was -ing'? → Imperfect/Present. This catches 80% of cases." },
+    vocabulary: [
+      { gk:"ξέρω / γνωρίζω", pron:"KSE-ro / gno-RI-zo", pos:"verbs", tr:"to know (a fact) / to meet, to get to know", ex:"Ξέρω την απάντηση. Γνώρισα τον διευθυντή χθες.", exTr:"I know the answer. I met the director yesterday." },
+      { gk:"προσπαθώ", pron:"pro-spa-THO", pos:"verb", tr:"to try (process)", ex:"Προσπαθούσε να ανοίξει την πόρτα ώρες.", exTr:"She was trying to open the door for hours." },
+      { gk:"καταφέρνω", pron:"ka-ta-FER-no", pos:"verb", tr:"to manage to, to succeed in (result)", ex:"Τελικά τα κατάφερε.", exTr:"She finally managed it / pulled it off." },
+      { gk:"συνήθιζα να", pron:"si-NI-thi-za na", pos:"phrase", tr:"I used to (habitual past)", ex:"Συνήθιζα να πίνω καφέ το πρωί.", exTr:"I used to drink coffee in the morning." },
+      { gk:"ξαφνικά", pron:"ksa-fni-KA", pos:"adverb", tr:"suddenly (signals aorist)", ex:"Ξαφνικά άκουσα μια φωνή.", exTr:"Suddenly I heard a voice." },
+      { gk:"κάθε φορά που", pron:"KA-the fo-RA pu", pos:"phrase", tr:"every time that (signals imperfect)", ex:"Κάθε φορά που τον έβλεπα, χαμογελούσε.", exTr:"Every time I saw him, he would smile." }
+    ],
+    passage: { title:"Η παλιά γειτονιά", gk:"Όταν ήμουν παιδί, ζούσα σε μια μικρή γειτονιά στη Θεσσαλονίκη. Κάθε πρωί ακούγαμε τον μανάβη να φωνάζει στο δρόμο. Μια μέρα ήρθε ένας ξένος και αγόρασε το σπίτι δίπλα μας. Τον γνώρισα αμέσως — ήταν ήσυχος άνθρωπος. Χρόνια αργότερα τον ξανασυνάντησα σε ένα καφέ και θυμήθηκα όλα εκείνα τα πρωινά.", tr:"When I was a child, I lived in a small neighbourhood in Thessaloniki. Every morning we would hear the greengrocer calling out in the street. One day a stranger came and bought the house next to ours. I met him straight away — he was a quiet man. Years later I ran into him again at a café and remembered all those mornings.", note:"Track the aspect: ζούσα, ακούγαμε (imperfect = ongoing childhood states) vs ήρθε, αγόρασε, θυμήθηκα (aorist = specific completed events). Greek makes this distinction always and automatically." },
+    exercises: [
+      { prompt:"Which is correct for 'Every summer we went to the island': Πηγαίναμε or Πήγαμε?", answer:"Πηγαίναμε", hint:"'Every summer' signals habitual repetition → imperfect." },
+      { prompt:"Translate: 'She finally managed to pass the exam.'", answer:"Τελικά κατάφερε να περάσει τις εξετάσεις.", hint:"Καταφέρνω = to succeed (perfective result)." },
+      { prompt:"Translate: 'I used to know him very well.'", answer:"Τον ήξερα πολύ καλά.", hint:"State of knowledge in the past = imperfect of ξέρω." },
+      { prompt:"Which aspect for 'She was trying for hours but didn't succeed': προσπαθούσε or προσπάθησε?", answer:"Προσπαθούσε (imperfect — ongoing effort) + δεν κατάφερε (aorist — single failed outcome)", hint:"The trying was a process; the failure to succeed was the (single) outcome." }
+    ],
+    culture:"The centrality of aspect in Greek reflects a fundamentally different way of conceptualising time compared to Western European languages. Ancient Greek had six tenses, but grammarians noted that what really mattered was not 'when' an action happened but 'how' it happened — as a process or as an event. This is aspect. Learning aspect is not just learning grammar — it is learning to see action the way Greeks do."
+  },
+
+  culture: {
+    lessonTitle: "Language Through History — Words That Remember",
+    greekTitle: "Η ιστορία μέσα στη γλώσσα",
+    tags: ["Culture","C1","Etymology","History"],
+    focus: "Modern Greek has continuous, unbroken literary attestation from Homer to the present — roughly 3,000 years. Everyday Greek words carry historical layers invisible to the casual eye. Today we explore how history lives inside the language, and how that knowledge can deepen both your vocabulary and your understanding of Greek identity.",
+    grammar: { title: "Historical Layers in Everyday Words", points: [
+      { gk:"δημοκρατία", rom:"democracy", note:"Directly from δῆμος (people) + κρατία (rule). Coined in Athens in the 5th century BC — in Greek it still feels transparent and alive." },
+      { gk:"νοσταλγία", rom:"nostalgia", note:"νόστος (homecoming) + ἄλγος (pain). Coined in the 17th century to describe the illness of soldiers who missed home." },
+      { gk:"φιλότιμο", rom:"philotimo — honour, dignity, the impulse to do what is right and generous", note:"Φίλος (friend/lover) + τιμή (honour). Untranslatable. To call someone άφιλότιμος is one of the worst insults in Greek culture." },
+      { gk:"Ρωμιός vs Έλληνας", rom:"A Byzantine-era Greek vs a Hellenic Greek", note:"Two words for 'Greek person' with very different cultural weight. Both are used today, not always interchangeably." }
+    ], rule: "Greek compounding (σύνθεση) is ancient and productive: φιλο- + any noun = 'lover of X'; -λογία = 'study of X'; -κρατία = 'rule by X'; -φοβία = 'fear of X'. These roots built your own language too." },
+    vocabulary: [
+      { gk:"φιλότιμο", pron:"fi-LO-ti-mo", pos:"noun (neuter)", tr:"honour, dignity, generosity of spirit", ex:"Το έκανε από φιλότιμο, όχι για χρήματα.", exTr:"He did it out of philotimo, not for money." },
+      { gk:"νοσταλγία", pron:"nos-tal-YI-a", pos:"noun (feminine)", tr:"nostalgia, homesickness", ex:"Νιώθω νοσταλγία για τα παιδικά μου χρόνια.", exTr:"I feel nostalgia for my childhood." },
+      { gk:"κεφί", pron:"ke-FI", pos:"noun (neuter)", tr:"joyful mood, high spirits, festive feeling", ex:"Είχαμε μεγάλο κεφί χθες βράδυ.", exTr:"We were in great spirits last night." },
+      { gk:"μεράκι", pron:"me-RA-ki", pos:"noun (neuter)", tr:"passion, loving care put into work", ex:"Μαγειρεύει με μεράκι.", exTr:"She cooks with loving care and passion." },
+      { gk:"λεβεντιά", pron:"le-ven-TIA", pos:"noun (feminine)", tr:"bravery combined with elegance and generosity", ex:"Αντιμετώπισε τη δυσκολία με λεβεντιά.", exTr:"He faced the difficulty with grace and dignity." },
+      { gk:"σιγά σιγά", pron:"si-GA si-GA", pos:"adverb phrase", tr:"slowly slowly, little by little, take it easy", ex:"Σιγά σιγά θα τα καταφέρεις.", exTr:"Little by little you'll get there." }
+    ],
+    passage: { title:"Τι σημαίνει να είσαι Έλληνας;", gk:"Το να είσαι Έλληνας σημαίνει να κουβαλάς ένα πολύ μεγάλο βάρος — και ένα πολύ μεγάλο δώρο. Η γλώσσα σου είναι ζωντανή για τρεις χιλιάδες χρόνια. Λέξεις όπως «δημοκρατία» και «φιλοσοφία» τις δανείστηκε ολόκληρος ο κόσμος. Εντούτοις, ο σύγχρονος Έλληνας δεν ζει στο παρελθόν — ζει με κεφί και μεράκι στο παρόν, και προχωράει σιγά σιγά.", tr:"Being Greek means carrying a very great burden — and a very great gift. Your language has been alive for three thousand years. Words like 'democracy' and 'philosophy' were borrowed by the whole world. Nevertheless, the modern Greek does not live in the past — they live with joy and passion in the present, and move forward little by little.", note:"This passage exemplifies a very Greek rhetorical move: acknowledging the weight of history, then asserting the vitality of the present. The last sentence uses three untranslatable cultural words (κεφί, μεράκι, σιγά σιγά) to embody exactly what it's describing." },
+    exercises: [
+      { prompt:"What does φιλότιμο literally mean, word-by-word?", answer:"φίλος (friend/lover) + τιμή (honour) = love of honour", hint:"Break the compound into its two roots." },
+      { prompt:"Translate: 'She does everything with passion and care.'", answer:"Κάνει τα πάντα με μεράκι.", hint:"Μεράκι captures both passion and loving attention." },
+      { prompt:"Translate: 'Little by little you'll learn.'", answer:"Σιγά σιγά θα μάθεις.", hint:"Σιγά σιγά opens the sentence; it doubles for emphasis." },
+      { prompt:"What is the difference between νοσταλγία and simple sadness (λύπη)?", answer:"Νοσταλγία is the bittersweet longing for a past time, place, or person — not just sadness but ache mixed with warmth for what was good.", hint:"Think of the etymology: νόστος = homecoming, ἄλγος = pain." }
+    ],
+    culture:"The concept of φιλότιμο has no direct equivalent in any other European language, yet it is perhaps the single most important word for understanding Greek social behaviour. It encompasses honour, generosity, pride, and the unspoken obligation to do right by those who depend on you — not out of duty but out of inner dignity. Greeks will often explain inexplicable acts of generosity with a shrug: «Το 'κανε από φιλότιμο.» To understand this word is to understand something essential about Greek culture that no grammar book ever teaches."
+  },
+
+  participles: {
+    lessonTitle: "Verbal Adjectives & Participles in Modern Greek",
+    greekTitle: "Μετοχές και ρηματικά επίθετα",
+    tags: ["Grammar","C1","Participles","Advanced"],
+    focus: "Modern Greek makes frequent use of passive participles and verbal adjectives — especially in written and formal language. These forms allow you to pack information into noun phrases elegantly, and they appear constantly in newspapers, literature, and formal speech.",
+    grammar: { title: "The Main Participial Forms", points: [
+      { gk:"γραμμένος, -η, -ο", rom:"written (passive participle of γράφω)", note:"The passive participle ends in -μένος/-μένη/-μένο and declines like an adjective: το γραμμένο κείμενο = the written text." },
+      { gk:"Είναι γραμμένο με πολλή προσοχή.", rom:"It is written with great care.", note:"Passive participle used predicatively with είναι — very common. Describes the state of the object." },
+      { gk:"τρέχοντας / μιλώντας / λέγοντας", rom:"running / speaking / saying", note:"The -οντας/-ώντας form expresses simultaneous action: Μπήκε τρέχοντας = He came in running. It is invariable — no gender/number agreement." },
+      { gk:"αξιοσημείωτος, αξιέπαινος, αξιαγάπητος", rom:"noteworthy, praiseworthy, loveable", note:"Verbal adjectives with αξι- (worthy) + verbal root. Common in formal and written Greek." }
+    ], rule: "Key distinction: -μένος describes a STATE (like English 'broken', 'written'); -οντας/-ώντας describes a SIMULTANEOUS ACTION (like English 'running', 'saying'). The -μένος form agrees in gender and number with the noun; -οντας never changes." },
+    vocabulary: [
+      { gk:"ανεπτυγμένος", pron:"a-nep-tug-ME-nos", pos:"participial adj.", tr:"developed, advanced", ex:"Χώρες με ανεπτυγμένη οικονομία.", exTr:"Countries with a developed economy." },
+      { gk:"εκτεθειμένος", pron:"ek-te-thi-ME-nos", pos:"participial adj.", tr:"exposed, vulnerable", ex:"Αισθανόταν εκτεθειμένος μπροστά στο κοινό.", exTr:"He felt exposed in front of the audience." },
+      { gk:"βασιζόμενος σε", pron:"va-si-ZO-me-nos se", pos:"participial phrase", tr:"based on", ex:"Βασιζόμενος στα δεδομένα, καταλήγουμε ότι...", exTr:"Based on the data, we conclude that..." },
+      { gk:"κουρασμένος", pron:"ku-raz-ME-nos", pos:"participial adj.", tr:"tired, exhausted", ex:"Έφτασε κουρασμένος αλλά χαρούμενος.", exTr:"He arrived tired but happy." },
+      { gk:"απρόβλεπτος", pron:"a-PRO-vlep-tos", pos:"verbal adj.", tr:"unpredictable, unforeseen", ex:"Αντιμετωπίσαμε απρόβλεπτα εμπόδια.", exTr:"We faced unforeseen obstacles." },
+      { gk:"λέγοντας", pron:"LE-gon-das", pos:"gerund", tr:"saying (simultaneous action)", ex:"Έφυγε λέγοντας αντίο.", exTr:"He left saying goodbye." }
+    ],
+    passage: { title:"Η επιστροφή", gk:"Επέστρεψε στην πατρίδα του μετά από χρόνια, κουρασμένος από τα ταξίδια αλλά γεμάτος εμπειρίες. Βρήκε μια χώρα αλλαγμένη, μια κοινωνία ανεπτυγμένη σε ορισμένους τομείς και απομακρυσμένη σε άλλους. Στάθηκε στην παλιά γειτονιά του λέγοντας τίποτα, κοιτώντας γύρω. Βασιζόμενος στις αναμνήσεις του, προσπάθησε να βρει τα παλιά μαγαζιά — τα περισσότερα είχαν κλείσει.", tr:"He returned to his homeland after years, tired from travelling but full of experiences. He found a country changed, a society developed in some areas and distanced in others. He stood in his old neighbourhood saying nothing, looking around. Based on his memories, he tried to find the old shops — most had closed.", note:"Notice the stacking of participial adjectives: κουρασμένος, γεμάτος, αλλαγμένη, ανεπτυγμένη, απομακρυσμένη — each doing the work a relative clause would do in simpler prose. This compression is a hallmark of polished written Greek." },
+    exercises: [
+      { prompt:"Form the passive participle of ανοίγω (to open) for 'the door is…'", answer:"ανοιγμένη (η πόρτα είναι ανοιγμένη)", hint:"Passive participle of ανοίγω = ανοιγμένος/η/ο. Feminine for πόρτα." },
+      { prompt:"Translate: 'She left running.'", answer:"Έφυγε τρέχοντας.", hint:"Use the -οντας gerund of τρέχω. It never changes form." },
+      { prompt:"Translate: 'A well-developed plan.'", answer:"Ένα καλά ανεπτυγμένο σχέδιο.", hint:"Passive participle of αναπτύσσω; neuter to agree with σχέδιο." },
+      { prompt:"Translate: 'Based on the evidence, we are right.'", answer:"Βασιζόμενοι στα στοιχεία, έχουμε δίκιο.", hint:"Plural form (we) of βασιζόμενος — must agree with subject 'we', masculine plural." }
+    ],
+    culture:"The rich participial system of ancient Greek — with active, middle, and passive participles in every tense — made it the premier language of philosophy and science in antiquity. Modern Greek has simplified this greatly, but what remains is still more expressive than most European languages. When you read a Greek newspaper editorial with three participial adjectives in one sentence, you are reading a direct descendant of the style Thucydides used in his History."
+  },
+
+  prepositions: {
+    lessonTitle: "The Hidden Architecture — Greek Prepositions",
+    greekTitle: "Προθέσεις: σε, από, με, για, χωρίς…",
+    tags: ["Grammar","B2","Prepositions","Cases"],
+    focus: "Greek prepositions are fewer in number than their ancient counterparts, but they do enormous work — often where English uses three or four different prepositions, Greek uses one. The key is understanding that Greek prepositions govern the accusative case and combine with articles in ways that encode meaning precisely.",
+    grammar: { title: "Core Prepositions and Their Range", points: [
+      { gk:"σε + accusative (σε → στον/στην/στο)", rom:"to, in, at, on, into", note:"Σε is the workhorse preposition. Πάω στην Αθήνα (I go to Athens), Μένω στην Αθήνα (I live in Athens), Είναι στο τραπέζι (It's on the table). One preposition, three English equivalents." },
+      { gk:"από + accusative", rom:"from, since, than, by, of", note:"Από covers a huge range: Έρχομαι από την Αθήνα (I come from Athens), Από το πρωί (since morning), Καλύτερος από σένα (better than you), Φτιαγμένο από ξύλο (made of wood)." },
+      { gk:"με + accusative", rom:"with, by means of, in (manner)", note:"Με expresses accompaniment and instrument: Πάω με το μετρό (I go by metro), Το έγραψα με μολύβι (I wrote it with a pencil), Μιλά με αυτοπεποίθηση (She speaks with confidence)." },
+      { gk:"για + accusative", rom:"for, about, as for, in order to", note:"Για expresses purpose, topic, and beneficiary: Αυτό είναι για σένα (This is for you), Μιλάμε για πολιτική (We're talking about politics), Φεύγω για δουλειά (I'm leaving for work)." }
+    ], rule: "When σε combines with the definite article it contracts: σε + τον = στον, σε + την = στην, σε + το = στο, σε + τους = στους, σε + τις = στις, σε + τα = στα. This contraction is obligatory — you will never hear σε τον in natural speech." },
+    vocabulary: [
+      { gk:"χωρίς", pron:"kho-RIS", pos:"preposition", tr:"without", ex:"Δεν μπορώ να ζω χωρίς καφέ.", exTr:"I can't live without coffee." },
+      { gk:"μέχρι", pron:"ME-khri", pos:"preposition", tr:"until, up to, as far as", ex:"Δούλεψα μέχρι τα μεσάνυχτα.", exTr:"I worked until midnight." },
+      { gk:"κατά", pron:"KA-ta", pos:"preposition", tr:"approximately, against, towards, per", ex:"Θα έρθω κατά τις έξι.", exTr:"I'll come around six." },
+      { gk:"παρά", pron:"pa-RA", pos:"preposition/conjunction", tr:"despite, rather than, but (after negatives)", ex:"Παρά τις δυσκολίες, τα κατάφερε.", exTr:"Despite the difficulties, she managed." },
+      { gk:"λόγω", pron:"LO-go", pos:"preposition (formal)", tr:"due to, because of", ex:"Λόγω κακοκαιρίας, ακυρώθηκε η πτήση.", exTr:"Due to bad weather, the flight was cancelled." },
+      { gk:"εκτός από", pron:"ek-TOS a-po", pos:"prepositional phrase", tr:"except for, apart from, besides", ex:"Όλοι ήρθαν εκτός από τον Νίκο.", exTr:"Everyone came except Nikos." }
+    ],
+    passage: { title:"Ταξίδι με τρένο", gk:"Ταξίδεψα από τη Θεσσαλονίκη στην Αθήνα με το τρένο. Ξεκίνησα κατά τις οχτώ το πρωί και έφτασα μετά από πέντε ώρες. Καθ' όλη τη διαδρομή κοίταζα από το παράθυρο χωρίς να κάνω τίποτα άλλο. Παρά την κούρασή μου, αισθάνθηκα ανανεωμένος μόλις έφτασα στην Αθήνα. Πήγα κατευθείαν στο ξενοδοχείο και ξεκουράστηκα μέχρι το βράδυ.", tr:"I travelled from Thessaloniki to Athens by train. I set off around eight in the morning and arrived after five hours. Throughout the journey I looked out of the window without doing anything else. Despite my tiredness, I felt refreshed as soon as I arrived in Athens. I went straight to the hotel and rested until the evening.", note:"Notice the density of prepositions: από, στην, με, κατά, μετά από, από, χωρίς, παρά, μέχρι — Greek packs spatial, temporal, and manner information tightly using a small set of highly versatile prepositions." },
+    exercises: [
+      { prompt:"Translate: 'I'm going to the supermarket.'", answer:"Πάω στο σούπερ μάρκετ.", hint:"Σε + το = στο. The article contracts with the preposition." },
+      { prompt:"Translate: 'She came from Athens by plane.'", answer:"Ήρθε από την Αθήνα με αεροπλάνο.", hint:"Από for origin; με for means of transport." },
+      { prompt:"Translate: 'Everyone passed except Maria.'", answer:"Όλοι πέρασαν εκτός από τη Μαρία.", hint:"Use εκτός από for 'except for'." },
+      { prompt:"Fill in: «________ (due to) της απεργίας, δεν λειτούργησαν τα λεωφορεία.»", answer:"Λόγω", hint:"Formal preposition meaning 'due to/because of'; followed by genitive." }
+    ],
+    culture:"The simplification of Greek prepositions from ancient to modern Greek mirrors a broader trend: ancient Greek had about 18 primary prepositions governing multiple cases (genitive, dative, accusative) with distinct meanings for each case. Modern Greek lost the dative entirely and reduced the preposition inventory dramatically. What looks like ambiguity — σε meaning 'to', 'in', and 'at' — is actually elegant compression that native speakers navigate effortlessly through context."
+  },
+
+  numbers: {
+    lessonTitle: "Time, Dates & Numbers — The Precision of Greek",
+    greekTitle: "Αριθμοί, ώρα και χρόνος",
+    tags: ["Vocabulary","B2","Numbers","Time"],
+    focus: "Numbers and time expressions in Greek have several traps for intermediate learners: the gender agreement of numbers, the two ways to tell time, the distinction between cardinal and ordinal numbers, and the idiomatic expressions Greeks use for dates and durations. Getting these right makes a big impression on native speakers.",
+    grammar: { title: "Numbers: Gender, Ordinals & Time", points: [
+      { gk:"ένας / μία / ένα — δύο — τρεις / τρία — τέσσερις / τέσσερα", rom:"one (m/f/n) — two — three (m&f / n) — four (m&f / n)", note:"1, 3, and 4 agree in gender with the noun they modify. Δύο is invariable. Πέντε and above are also invariable. This is a common source of errors." },
+      { gk:"Τι ώρα είναι; — Είναι τρεις και τέταρτο.", rom:"What time is it? — It's quarter past three.", note:"Greek tells time with είναι + the hour + και (past) or παρά (to). Μισή = half. Τέταρτο = quarter. Παρά τέταρτο = quarter to." },
+      { gk:"Στις τρεις η ώρα. / Στις τρεις ακριβώς.", rom:"At three o'clock. / At exactly three.", note:"For 'at' a time, use στις + the time. Η ώρα (the hour/time) can be added for emphasis or clarity." },
+      { gk:"πρώτος / δεύτερος / τρίτος / τέταρτος / πέμπτος", rom:"first / second / third / fourth / fifth", note:"Ordinal numbers decline like adjectives (agree in gender, number, case). Dates use ordinals: η πρώτη Ιανουαρίου = the 1st of January." }
+    ], rule: "Key time idiom: Έχει (+ time expression) that something happened — e.g. Έχει τρεις ώρες που περιμένω = I've been waiting for three hours (lit. 'it has three hours that I wait'). This construction is extremely common and has no neat English equivalent." },
+    vocabulary: [
+      { gk:"η ώρα", pron:"i O-ra", pos:"noun (f)", tr:"the hour, the time, o'clock", ex:"Τι ώρα είναι; — Είναι η ώρα πέντε.", exTr:"What time is it? — It's five o'clock." },
+      { gk:"μεσημέρι / μεσάνυχτα", pron:"me-si-ME-ri / me-SA-nikh-ta", pos:"nouns", tr:"noon / midnight", ex:"Τρώμε στο μεσημέρι.", exTr:"We eat at noon." },
+      { gk:"προχθές / μεθαύριο", pron:"pro-KHTHES / me-THA-vrio", pos:"adverbs", tr:"the day before yesterday / the day after tomorrow", ex:"Τον είδα προχθές στην αγορά.", exTr:"I saw him the day before yesterday at the market." },
+      { gk:"εδώ και", pron:"e-THO ke", pos:"phrase", tr:"for (duration up to now)", ex:"Τον ξέρω εδώ και δέκα χρόνια.", exTr:"I've known him for ten years." },
+      { gk:"για + time", pron:"ya", pos:"preposition", tr:"for (planned duration)", ex:"Έφυγε για τρεις μέρες.", exTr:"She left for three days." },
+      { gk:"πριν από / μετά από", pron:"PRIN a-po / me-TA a-po", pos:"prepositional phrases", tr:"before / after (+ time)", ex:"Θα φύγω μετά από μία ώρα.", exTr:"I'll leave in an hour (after an hour)." }
+    ],
+    passage: { title:"Ένα πολυάσχολο πρωινό", gk:"Ξυπνάω κάθε μέρα στις επτά ακριβώς. Πριν από μισή ώρα σηκωθώ, ακούω ειδήσεις. Τρώω πρωινό στις επτά και τέταρτο και φεύγω για τη δουλειά στις οχτώ παρά τέταρτο. Εδώ και τρία χρόνια κάνω αυτή τη ρουτίνα. Το μεσημέρι τρώω πάντα στο γραφείο — έχω μόνο μισή ώρα διάλειμμα. Επιστρέφω σπίτι μετά από οχτώ ώρες δουλειάς, κατά τις πέντε.", tr:"I wake up every day at exactly seven. Half an hour before I get up, I listen to the news. I eat breakfast at quarter past seven and leave for work at quarter to eight. I've been doing this routine for three years. At noon I always eat at the office — I only have half an hour break. I return home after eight hours of work, around five.", note:"Note εδώ και τρία χρόνια — the εδώ και construction expresses duration up to now (like English 'for the past three years'). It is one of the most useful time expressions in Greek and has no single-word equivalent." },
+    exercises: [
+      { prompt:"How do you say 'It's quarter to nine' in Greek?", answer:"Είναι εννιά παρά τέταρτο.", hint:"Παρά = to (before the hour); τέταρτο = quarter." },
+      { prompt:"Translate: 'I've been living in Athens for two years.'", answer:"Ζω στην Αθήνα εδώ και δύο χρόνια.", hint:"Use εδώ και + duration for ongoing situations up to now." },
+      { prompt:"Translate: 'She'll arrive the day after tomorrow.'", answer:"Θα φτάσει μεθαύριο.", hint:"Μεθαύριο = the day after tomorrow (one word)." },
+      { prompt:"Translate: 'We met three years ago.'", answer:"Γνωριστήκαμε πριν από τρία χρόνια.", hint:"Use πριν από + time for 'ago'." }
+    ],
+    culture:"Greeks have a famously relaxed relationship with clock time — the concept of 'Greek time' (ελληνική ώρα) is well-known even among Greeks themselves. A social event scheduled for 9pm might genuinely begin at 10:30. This is not rudeness but a cultural priority: the quality of connection matters more than punctuality. However, professional and formal settings in modern Greece — especially since EU membership — have become far more time-conscious. Knowing when to apply which standard is itself a form of cultural fluency."
+  },
+
+  negation: {
+    lessonTitle: "Saying No — The Nuances of Greek Negation",
+    greekTitle: "Η άρνηση: δεν, μην, όχι, ούτε…",
+    tags: ["Grammar","B2","Negation","Syntax"],
+    focus: "Greek has two main negative particles — δεν and μην — and getting them confused is one of the most persistent intermediate errors. Beyond these, Greek has a rich system of negative words (ούτε, μήτε, καθόλου, ποτέ, κανείς, τίποτα) that combine in ways quite different from English.",
+    grammar: { title: "Δεν vs Μην — and Double Negation", points: [
+      { gk:"Δεν πάω. / Δεν το ξέρω.", rom:"I'm not going. / I don't know it.", note:"Δεν negates indicative verb forms — statements of fact. It is the standard negation for declarative sentences." },
+      { gk:"Μην πας. / Μην το πεις.", rom:"Don't go. / Don't say it.", note:"Μην negates subjunctive and imperative forms — commands, wishes, prohibitions, να-clauses. Never use δεν with imperatives." },
+      { gk:"Δεν θέλω να πάω. / Θέλω να μην πάω.", rom:"I don't want to go. / I want not to go.", note:"In the first, δεν negates the main verb (θέλω). In the second, μην negates the subordinate να-clause (πάω). The meaning differs subtly but importantly." },
+      { gk:"Δεν πήγε κανείς. / Δεν είδα τίποτα.", rom:"Nobody went. / I didn't see anything.", note:"Greek uses double (or triple) negation naturally and correctly: δεν + κανείς/τίποτα/ποτέ/πουθενά. Unlike English, this is not an error — it is required." }
+    ], rule: "Simple rule: indicative verb → δεν. Imperative or να-clause → μην. And always use double negation with negative pronouns — δεν...κανείς, δεν...τίποτα, δεν...ποτέ, δεν...πουθενά." },
+    vocabulary: [
+      { gk:"κανείς / καμία / κανένα", pron:"ka-NIS / ka-MIA / ka-NE-na", pos:"negative pronoun/adjective", tr:"nobody, no one / no (before noun)", ex:"Δεν ήρθε κανείς.", exTr:"Nobody came." },
+      { gk:"τίποτα", pron:"TI-po-ta", pos:"negative pronoun", tr:"nothing, anything (after negation)", ex:"Δεν είπε τίποτα.", exTr:"He said nothing / He didn't say anything." },
+      { gk:"ποτέ", pron:"po-TE", pos:"adverb", tr:"never, ever (after negation)", ex:"Δεν πάω ποτέ εκεί.", exTr:"I never go there." },
+      { gk:"πουθενά", pron:"pu-the-NA", pos:"adverb", tr:"nowhere, anywhere (after negation)", ex:"Δεν το βρίσκω πουθενά.", exTr:"I can't find it anywhere." },
+      { gk:"ούτε…ούτε", pron:"U-te…U-te", pos:"conjunction", tr:"neither…nor", ex:"Δεν ήρθε ούτε ο Γιώργης ούτε η Μαρία.", exTr:"Neither Giorgis nor Maria came." },
+      { gk:"καθόλου", pron:"ka-THO-lu", pos:"adverb", tr:"at all, not at all", ex:"Δεν με νοιάζει καθόλου.", exTr:"I don't care at all." }
+    ],
+    passage: { title:"Μια άσχημη μέρα", gk:"Σήμερα δεν πήγε τίποτα καλά. Δεν βρήκα πουθενά τα κλειδιά μου και άργησα στη δουλειά. Δεν με βοήθησε κανείς — ούτε ο συνάδελφός μου ούτε το αφεντικό. Δεν είπαν τίποτα, αλλά ένιωσα ότι δεν τους άρεσε καθόλου. Αποφάσισα να μην πω τίποτα και να φύγω νωρίς. Ποτέ ξανά μια τέτοια μέρα.", tr:"Today nothing went well. I couldn't find my keys anywhere and was late for work. Nobody helped me — neither my colleague nor the boss. They said nothing, but I felt that they didn't like it at all. I decided not to say anything and to leave early. Never again such a day.", note:"Notice the Greek double negation throughout: δεν + τίποτα, δεν + πουθενά, δεν + κανείς, δεν + τίποτα, δεν + καθόλου. Each is required by Greek grammar — omitting δεν would make the sentence affirmative." },
+    exercises: [
+      { prompt:"Translate: 'Don't tell anyone.'", answer:"Μην το πεις σε κανέναν.", hint:"Use μην (imperative negation) + κανέναν (accusative of κανείς)." },
+      { prompt:"Translate: 'I've never been to Crete.'", answer:"Δεν έχω πάει ποτέ στην Κρήτη.", hint:"Double negation: δεν + ποτέ. Both are required." },
+      { prompt:"Translate: 'She didn't want to say anything.'", answer:"Δεν ήθελε να πει τίποτα.", hint:"Δεν negates ήθελε (indicative); τίποτα adds the double negation." },
+      { prompt:"Translate: 'Neither the coffee nor the tea is good here.'", answer:"Ούτε ο καφές ούτε το τσάι είναι καλό εδώ.", hint:"Use ούτε…ούτε for 'neither…nor'. No δεν needed with ούτε…ούτε." }
+    ],
+    culture:"The Greek double negative is one of the features that most surprises English speakers, who are taught that 'two negatives make a positive'. In Greek (as in most Romance languages, and in older English too — 'I haven't done nothing' was once standard), multiple negatives reinforce each other. The logic is emotional and emphatic rather than mathematical: Δεν είπε τίποτα ποτέ πουθενά ('He never said anything anywhere') is simply a very emphatic way of saying he was completely silent. Understanding this is a window into how differently languages can handle logical concepts."
+  },
+
+  questions: {
+    lessonTitle: "The Art of Asking — Question Formation in Greek",
+    greekTitle: "Πώς κάνουμε ερωτήσεις;",
+    tags: ["Grammar","B2","Questions","Syntax"],
+    focus: "Greek question formation is simpler than in English — there is no auxiliary 'do/does/did' to insert. But Greek has a rich set of question words with nuanced meanings, and the intonation and word order of questions differ from English in ways that intermediate learners often miss.",
+    grammar: { title: "Yes/No Questions and Wh-Questions", points: [
+      { gk:"Πας στην Αθήνα; → Πηγαίνεις στην Αθήνα;", rom:"Are you going to Athens?", note:"Yes/no questions in Greek are formed simply by raising intonation — the word order stays the same as a statement. No auxiliary verb needed." },
+      { gk:"Πού / Πότε / Πώς / Γιατί / Ποιος / Τι / Πόσος", rom:"Where / When / How / Why / Who / What / How much-many", note:"Wh-words go to the front of the sentence, as in English. Ποιος (who) and πόσος (how much/many) decline for gender and case." },
+      { gk:"Τι κάνεις; vs Πώς είσαι;", rom:"What are you doing? vs How are you?", note:"Both are common greetings, but τι κάνεις is more colloquial and literally asks what you're doing. Πώς είσαι is slightly more formal: how are you?" },
+      { gk:"Μήπως ξέρεις…; / Δεν ξέρεις μήπως…;", rom:"Do you happen to know…? / You don't happen to know…?", note:"Μήπως softens a question, implying you expect the answer might be no. It adds politeness and tentativeness — very useful in everyday interaction." }
+    ], rule: "Greek has no question inversion or dummy 'do'. The only change for yes/no questions is rising intonation. For indirect questions (I wonder if…, I don't know whether…), Greek uses αν: Δεν ξέρω αν θα έρθει = I don't know if/whether he'll come." },
+    vocabulary: [
+      { gk:"μήπως", pron:"MI-pos", pos:"particle", tr:"by any chance, perhaps, whether (in questions)", ex:"Μήπως έχεις ένα στυλό;", exTr:"Do you happen to have a pen?" },
+      { gk:"πόσο καιρό", pron:"PO-so ke-RO", pos:"phrase", tr:"how long (time)", ex:"Πόσο καιρό μένεις στην Αθήνα;", exTr:"How long have you been living in Athens?" },
+      { gk:"σε ποιον / σε ποια", pron:"se PION / se PIA", pos:"interrogative phrase", tr:"to whom", ex:"Σε ποιον το έδωσες;", exTr:"To whom did you give it?" },
+      { gk:"από πού", pron:"a-po PU", pos:"interrogative phrase", tr:"from where, where from", ex:"Από πού είσαι;", exTr:"Where are you from?" },
+      { gk:"για ποιο λόγο", pron:"ya PIO LO-go", pos:"phrase", tr:"for what reason, why (formal)", ex:"Για ποιο λόγο δεν ήρθες;", exTr:"For what reason didn't you come?" },
+      { gk:"τι είδους", pron:"ti I-thus", pos:"phrase", tr:"what kind of, what sort of", ex:"Τι είδους μουσική σου αρέσει;", exTr:"What kind of music do you like?" }
+    ],
+    passage: { title:"Στο αεροδρόμιο", gk:"— Μήπως ξέρετε πού είναι η αίθουσα αναμονής για την πτήση προς Ηράκλειο; — Για ποια πτήση; — Αυτή στις δύο και μισή. — Από πού είστε; — Από τη Θεσσαλονίκη. — Α, τότε πηγαίνετε στο γκέιτ Β12. Πόσο καιρό μένετε στην Κρήτη; — Δύο εβδομάδες. — Ωραία! Τι είδους ξενοδοχείο έχετε κλείσει;", tr:"'Do you happen to know where the waiting lounge is for the flight to Heraklion?' 'Which flight?' 'The one at half past two.' 'Where are you from?' 'From Thessaloniki.' 'Ah, then go to gate B12. How long are you staying in Crete?' 'Two weeks.' 'Nice! What kind of hotel have you booked?'", note:"Notice how naturally Greek questions flow without auxiliary verbs — Πηγαίνετε στο γκέιτ is a statement and a question depending purely on intonation. This dialogue also shows μήπως softening an initial request politely." },
+    exercises: [
+      { prompt:"Translate: 'Do you happen to know where the station is?'", answer:"Μήπως ξέρεις πού είναι ο σταθμός;", hint:"Use μήπως for 'do you happen to know'; indirect question with πού." },
+      { prompt:"Translate: 'How long have you been studying Greek?'", answer:"Πόσο καιρό μαθαίνεις ελληνικά;", hint:"Πόσο καιρό + present tense for ongoing duration." },
+      { prompt:"Translate: 'I don't know whether he's coming.'", answer:"Δεν ξέρω αν θα έρθει.", hint:"Use αν for indirect yes/no questions ('whether')." },
+      { prompt:"Translate: 'What kind of work do you do?'", answer:"Τι είδους δουλειά κάνεις;", hint:"Τι είδους + noun for 'what kind of'." }
+    ],
+    culture:"The Greek word μήπως encapsulates a social skill that Greeks value highly: the ability to ask for something while simultaneously acknowledging that the other person might not be able to help. It is a particle of epistemic humility and social grace. A question beginning with μήπως signals that you do not take the other person's knowledge or availability for granted. Learning when to add μήπως is one of the small but powerful ways to sound genuinely Greek rather than technically correct."
+  },
+
+  diminutives: {
+    lessonTitle: "Small Words, Big Feelings — Greek Diminutives",
+    greekTitle: "Υποκοριστικά: καφεδάκι, σπιτάκι, λιγάκι…",
+    tags: ["Vocabulary","B2–C1","Diminutives","Colloquial"],
+    focus: "Greek diminutives are one of the most expressive and culturally revealing features of the language. They are not just about smallness — they convey affection, intimacy, irony, softening of requests, and emotional warmth. A foreigner who uses diminutives naturally sounds immediately more Greek.",
+    grammar: { title: "How Diminutives Work", points: [
+      { gk:"-άκι / -ούλα / -ίτσα / -ούλης", rom:"The main diminutive suffixes", note:"-άκι is the most universal and productive suffix (neuter): καφές→καφεδάκι, σπίτι→σπιτάκι, λίγο→λιγάκι. -ούλα and -ίτσα are feminine; -ούλης is masculine. They all add warmth or smallness." },
+      { gk:"Φέρε μου ένα καφεδάκι.", rom:"Bring me a little coffee.", note:"In a café this doesn't necessarily mean a small coffee — it's affectionate and softens the request. Greeks use diminutives to make requests sound warmer and less demanding." },
+      { gk:"Περίμενε λιγάκι!", rom:"Wait a little bit!", note:"Λιγάκι (a little bit) is used far more than λίγο in spoken Greek. The diminutive adds warmth: 'just a tiny moment'." },
+      { gk:"Η μαμούλα μου, ο μπαμπάκας μου", rom:"My dear mum, my dear dad", note:"Family terms take diminutives to express love: μαμά→μαμούλα, μπαμπάς→μπαμπάκας. These are extremely common in affectionate family speech." }
+    ], rule: "The suffix -άκι is always safe and works with almost any noun. When in doubt, add -άκι to the noun stem: παιδί→παιδάκι, σκύλος→σκυλάκι, ώρα→ωράκι, μέρα→μεράκι (though this one has become its own word meaning 'passion'!). The double meaning of μεράκι is a beautiful example of how diminutives evolve." },
+    vocabulary: [
+      { gk:"καφεδάκι", pron:"ka-fe-THA-ki", pos:"noun (diminutive of καφές)", tr:"a little coffee, a nice coffee", ex:"Θες ένα καφεδάκι;", exTr:"Would you like a (nice) coffee?" },
+      { gk:"λιγάκι", pron:"li-GA-ki", pos:"adverb (diminutive of λίγο)", tr:"a little bit, just a moment", ex:"Περίμενε λιγάκι, έρχομαι.", exTr:"Wait a little bit, I'm coming." },
+      { gk:"σιγά σιγά", pron:"si-GA si-GA", pos:"adverb (doubled diminutive idea)", tr:"little by little, slowly, take it easy", ex:"Σιγά σιγά θα το καταλάβεις.", exTr:"Little by little you'll understand it." },
+      { gk:"ωράκι", pron:"o-RA-ki", pos:"noun (diminutive of ώρα)", tr:"a little hour, a nice hour (of leisure)", ex:"Έχω ένα ωράκι ελεύθερο.", exTr:"I have a free little hour." },
+      { gk:"κοριτσάκι / αγοράκι", pron:"ko-rit-SA-ki / a-go-RA-ki", pos:"nouns", tr:"little girl / little boy", ex:"Το κοριτσάκι γελούσε συνέχεια.", exTr:"The little girl kept laughing." },
+      { gk:"ησυχάκι", pron:"i-si-KHA-ki", pos:"adverb (diminutive of ήσυχα)", tr:"nice and quietly, gently, softly", ex:"Μίλα ησυχάκι, κοιμάται το μωρό.", exTr:"Speak softly, the baby is sleeping." }
+    ],
+    passage: { title:"Κυριακάτικο πρωινό", gk:"Ξύπνησα αργά και έφτιαξα ένα καφεδάκι. Έξω έκανε ήλιο και κάθισα ησυχάκι στο μπαλκόνι. Η γειτόνισσα πέρασε με το σκυλάκι της και μου έκανε νεύμα. «Καλημέρα! Θες παρέα;» «Όχι ευχαριστώ, θέλω λιγάκι ησυχία», απάντησα χαμογελώντας. Έτσι πέρασα το πρωινάκι μου — με τον καφέ μου, τον ήλιο μου και τις σκέψεις μου.", tr:"I woke up late and made a little coffee. Outside the sun was shining and I sat quietly on the balcony. The neighbour walked past with her little dog and waved at me. 'Good morning! Would you like company?' 'No thank you, I want a little peace and quiet,' I replied smiling. That's how I spent my little morning — with my coffee, my sun, and my thoughts.", note:"Count the diminutives: καφεδάκι, ησυχάκι, σκυλάκι, λιγάκι, πρωινάκι. In just a few sentences, five diminutives create a warm, intimate, gentle tone. Remove them and replace with plain forms — the tone immediately becomes colder and more distant." },
+    exercises: [
+      { prompt:"Form the diminutive of σκύλος (dog).", answer:"σκυλάκι", hint:"Drop the -ος ending, add -άκι to the stem: σκυλ- + άκι." },
+      { prompt:"Translate warmly: 'Would you like a little wine?'", answer:"Θες λιγάκι κρασί;", hint:"Use λιγάκι instead of λίγο for warmth." },
+      { prompt:"What is the diminutive of ώρα, and what does it imply?", answer:"ωράκι — a pleasant, leisurely hour; implies relaxed free time rather than just a unit of time.", hint:"The diminutive adds connotations of ease and pleasure, not just smallness." },
+      { prompt:"Translate: 'Speak a little more softly please.'", answer:"Μίλα λιγάκι πιο ήσυχα παρακαλώ.", hint:"Use λιγάκι to soften the request; ήσυχα = quietly/softly." }
+    ],
+    culture:"The Greek love of diminutives reflects a broader cultural value: the primacy of warmth and personal connection in every interaction. A shopkeeper who calls you φιλαράκι (little friend) or a grandmother who offers you φαγητάκι (a little food) is expressing the fundamental Greek conviction that human relationships should be warm, close, and generous. The diminutive is a linguistic hug. Linguists note that Greek has one of the highest rates of diminutive use of any European language — a fact that correlates, perhaps not coincidentally, with Greece's famously high scores on interpersonal warmth in cross-cultural surveys."
+  },
+
+  pronouns: {
+    lessonTitle: "The Pronoun System — Greek Personal & Clitic Pronouns",
+    greekTitle: "Αντωνυμίες: εμένα, μου, με, τον, της…",
+    tags: ["Grammar","B2–C1","Pronouns","Syntax"],
+    focus: "Greek pronouns have two forms — strong (emphatic) and weak (clitic) — and knowing when to use which is essential for natural speech. The clitic pronouns attach to the verb and carry the object information; the strong forms add emphasis or contrast. Getting these right transforms your Greek from grammatical to natural.",
+    grammar: { title: "Strong vs Weak (Clitic) Pronouns", points: [
+      { gk:"Με βλέπει. / Βλέπει εμένα.", rom:"He sees me. / He sees ME (not someone else).", note:"Με is the weak clitic (accusative, 1st person singular). Εμένα is the strong form, used for emphasis or contrast. In natural speech, the clitic is sufficient; the strong form adds focus." },
+      { gk:"Του το έδωσα. / Της το έδωσα.", rom:"I gave it to him. / I gave it to her.", note:"When you have both a direct and indirect object pronoun, the indirect (genitive) comes first: του/της/τους + το/τα/τον/την. This ordering is fixed." },
+      { gk:"Μου αρέσει. / Μας αρέσουν.", rom:"I like it. / We like them.", note:"Αρέσει takes the genitive clitic (μου/σου/του/της/μας/σας/τους) as the 'liker'. The thing liked is the subject. This is the opposite of English word order." },
+      { gk:"Τον ξέρω. / Την ξέρω. / Το ξέρω.", rom:"I know him. / I know her. / I know it.", note:"Accusative clitics agree in gender with the noun they replace: τον (masculine), την (feminine), το (neuter). This is different from the dative clitics (του/της/τους) which show the indirect object." }
+    ], rule: "Clitic pronouns in Greek always go BEFORE the verb in statements and indirect questions, but AFTER the verb in imperatives: Πες μου! (Tell me!) vs Μου είπε (He told me). This reversal around the imperative is the most common placement error." },
+    vocabulary: [
+      { gk:"εμένα / εσένα / αυτόν / αυτήν / εμάς / εσάς / αυτούς", pron:"e-ME-na / e-SE-na...", pos:"strong pronouns (accusative)", tr:"me / you / him / her / us / you (pl) / them — emphatic", ex:"Εσένα σε θέλω, όχι αυτόν.", exTr:"It's you I want, not him." },
+      { gk:"μου / σου / του / της / μας / σας / τους", pron:"mu / su / tu / tis / mas / sas / tus", pos:"weak pronouns (genitive/indirect object)", tr:"to me / to you / to him / to her / to us / to you / to them", ex:"Μου έστειλε μήνυμα.", exTr:"He sent me a message." },
+      { gk:"με / σε / τον / την / το / μας / σας / τους / τις / τα", pron:"me / se / ton...", pos:"weak pronouns (accusative/direct object)", tr:"me / you / him / her / it / us / you / them", ex:"Την είδα στην αγορά.", exTr:"I saw her at the market." },
+      { gk:"αλλήλους", pron:"a-LI-lus", pos:"reciprocal pronoun", tr:"each other, one another", ex:"Αγαπούν αλλήλους.", exTr:"They love each other." },
+      { gk:"ο ένας τον άλλον", pron:"o E-nas ton A-lon", pos:"phrase", tr:"each other (colloquial)", ex:"Βοηθούν ο ένας τον άλλον.", exTr:"They help each other." },
+      { gk:"τον εαυτό μου", pron:"ton ea-FTO mu", pos:"reflexive phrase", tr:"myself", ex:"Μιλώ στον εαυτό μου.", exTr:"I talk to myself." }
+    ],
+    passage: { title:"Μια παρεξήγηση", gk:"Η Άννα με πήρε τηλέφωνο χθες. Της είπα ότι δεν μπορούσα να τη δω. «Γιατί με αποφεύγεις;» μου είπε. «Δεν σε αποφεύγω», της απάντησα, «απλώς είμαι πολυάσχολος». Αλλά αυτή δεν με πίστεψε. Τελικά της εξήγησα τα πάντα και με κατάλαβε. Τα βρήκαμε και οι δύο — ο ένας τον άλλον δεν πρέπει να τον παρεξηγούμε.", tr:"Anna called me yesterday. I told her I couldn't see her. 'Why are you avoiding me?' she said to me. 'I'm not avoiding you,' I replied to her, 'I'm just busy.' But she didn't believe me. In the end I explained everything to her and she understood me. We both sorted it out — we shouldn't misunderstand each other.", note:"Track the clitics: με (direct object 'me'), της (indirect 'to her'), τη (direct 'her'), με (direct 'me'), σε (direct 'you'), της (indirect 'to her'), με (direct 'me'), της (indirect 'to her'). Every pronoun is a clitic — no strong forms needed because there is no emphasis or contrast." },
+    exercises: [
+      { prompt:"Translate: 'Tell me the truth.' (imperative)", answer:"Πες μου την αλήθεια.", hint:"With imperatives, clitics follow the verb: πες + μου." },
+      { prompt:"Translate: 'I like Greek music.' (using αρέσει)", answer:"Μου αρέσει η ελληνική μουσική.", hint:"The liker goes in genitive (μου); the thing liked is the subject." },
+      { prompt:"Translate: 'I gave it (neuter) to her.'", answer:"Της το έδωσα.", hint:"Indirect object clitic (της) comes before direct object clitic (το)." },
+      { prompt:"Translate emphatic: 'It's HIM I called, not her.'", answer:"Αυτόν τηλεφώνησα, όχι αυτήν.", hint:"Use the strong form αυτόν for emphasis; clitic τον can also appear." }
+    ],
+    culture:"The Greek clitic pronoun system is one of the features that most clearly shows the language's Byzantine heritage. Medieval Greek developed an elaborate system of enclitic and proclitic pronouns — attaching to verbs and nouns in complex ways — that has been simplified but not lost in the modern language. The placement rules (before the verb except after imperatives) follow patterns established over a thousand years of spoken Greek. When you master clitics, you are operating according to a grammatical logic that stretches back to the Byzantine streets of Constantinople."
+  },
+
+  reported_speech: {
+    lessonTitle: "What They Said — Reported Speech in Greek",
+    greekTitle: "Πλάγιος λόγος: είπε ότι… / είπε να…",
+    tags: ["Grammar","C1","Reported Speech","Syntax"],
+    focus: "Reporting what someone said or asked in Greek requires choosing between two structures: είπε ότι (for statements) and είπε να (for commands and wishes). Unlike English, Greek does not shift tenses back in time in reported speech — this is one of the features that makes Greek reported speech simpler but still distinctive.",
+    grammar: { title: "Ότι-Clauses vs Να-Clauses in Reported Speech", points: [
+      { gk:"«Είμαι κουρασμένος.» → Είπε ότι είναι κουρασμένος.", rom:"'I'm tired.' → He said he is tired.", note:"Greek does NOT backshift tenses in reported speech. The present tense stays present: είπε ότι είναι (not ήταν). This is simpler than English but feels strange to English speakers." },
+      { gk:"«Φύγε!» → Μου είπε να φύγω.", rom:"'Leave!' → He told me to leave.", note:"Commands become είπε/ζήτησε/διέταξε + να + subjunctive. The subject of the να-clause shifts to match the person being commanded." },
+      { gk:"«Θα έρθω αύριο.» → Είπε ότι θα έρθει αύριο.", rom:"'I'll come tomorrow.' → She said she'll come tomorrow.", note:"Future stays future: θα έρθει (not θα ερχόταν). Greek reported speech preserves the original tense perspective remarkably faithfully." },
+      { gk:"«Πού είναι το κλειδί;» → Ρώτησε πού είναι το κλειδί.", rom:"'Where is the key?' → She asked where the key is.", note:"Reported questions use ρώτησε + the same question word + the same tense. No inversion, no change in word order." }
+    ], rule: "The key choice: report a STATEMENT with ότι (or πως), report a COMMAND/REQUEST with να. For questions, use ρώτησε + αν (yes/no questions) or ρώτησε + question word (wh-questions). And remember: NO tense backshift in Greek." },
+    vocabulary: [
+      { gk:"ισχυρίζεται ότι", pron:"is-khri-RI-ze-te O-ti", pos:"phrase", tr:"he/she claims that, maintains that", ex:"Ισχυρίζεται ότι δεν ήταν εκεί.", exTr:"He claims he wasn't there." },
+      { gk:"παραδέχεται ότι", pron:"pa-ra-THE-khe-te O-ti", pos:"phrase", tr:"he/she admits that, acknowledges that", ex:"Παραδέχθηκε ότι έκανε λάθος.", exTr:"She admitted that she made a mistake." },
+      { gk:"υποσχέθηκε να", pron:"i-po-SKHE-thi-ke na", pos:"phrase", tr:"he/she promised to", ex:"Υποσχέθηκε να επιστρέψει νωρίς.", exTr:"He promised to return early." },
+      { gk:"αρνήθηκε να", pron:"ar-NI-thi-ke na", pos:"phrase", tr:"he/she refused to", ex:"Αρνήθηκε να απολογηθεί.", exTr:"She refused to apologise." },
+      { gk:"ρώτησε αν", pron:"RO-ti-se an", pos:"phrase", tr:"he/she asked whether/if", ex:"Ρώτησε αν θα είμαστε εκεί.", exTr:"She asked if we would be there." },
+      { gk:"πρόσθεσε ότι", pron:"PRO-sthi-se O-ti", pos:"phrase", tr:"he/she added that", ex:"Πρόσθεσε ότι δεν έχει χρόνο.", exTr:"He added that he doesn't have time." }
+    ],
+    passage: { title:"Μια σύσκεψη", gk:"Στη χθεσινή σύσκεψη, ο διευθυντής είπε ότι η εταιρεία έχει πρόβλημα. Ισχυρίστηκε ότι όλοι πρέπει να δουλέψουν σκληρότερα. Παραδέχθηκε ότι δεν είχε λάβει υπόψη τις δυσκολίες. Μας ζήτησε να μείνουμε αισιόδοξοι. Η συνάδελφός μου ρώτησε αν θα υπάρξουν απολύσεις. Εκείνος αρνήθηκε να απαντήσει άμεσα, αλλά πρόσθεσε ότι κανείς δεν κινδυνεύει.", tr:"At yesterday's meeting, the director said the company has a problem. He maintained that everyone needs to work harder. He admitted he hadn't taken the difficulties into account. He asked us to stay optimistic. My colleague asked whether there would be redundancies. He refused to answer directly, but added that nobody is at risk.", note:"Notice that all reported statements keep the original tense: έχει πρόβλημα (not είχε), πρέπει να δουλέψουν (not έπρεπε), κανείς δεν κινδυνεύει (not κινδύνευε). Greek reported speech looks at the situation from the reporter's perspective, not the original speaker's." },
+    exercises: [
+      { prompt:"Report this: «Είμαι πολύ χαρούμενος.» (He said...)", answer:"Είπε ότι είναι πολύ χαρούμενος.", hint:"Use ότι; no tense change — keep the present." },
+      { prompt:"Report this command: «Ελάτε αύριο.» (She told us...)", answer:"Μας είπε να έρθουμε αύριο.", hint:"Command → είπε + να + subjunctive. Subject shifts to 'we' (εμείς → έρθουμε)." },
+      { prompt:"Report this question: «Θα έρθεις;» (He asked me...)", answer:"Με ρώτησε αν θα έρθω.", hint:"Yes/no question → ρώτησε + αν; shift person to match." },
+      { prompt:"Translate: 'She promised to call me.'", answer:"Υποσχέθηκε να με πάρει τηλέφωνο.", hint:"Υπόσχομαι → υποσχέθηκε + να + subjunctive." }
+    ],
+    culture:"The absence of tense backshift in Greek reported speech reflects something deep about Greek narrative culture: Greeks tend to report speech vividly, in the present tense, as if the original moment is being relived. This is connected to the broader Greek storytelling preference for the historical present — narrating past events in the present tense for dramatic immediacy. A Greek recounting an argument will often slip into direct speech mid-sentence: Μου είπε ότι δεν με θέλει — and then immediately: «Και εγώ του λέω, 'Φύγε!'» ('And I tell him, 'Get out!'). The boundaries between reported and direct speech are fluid in Greek in a way that reflects the culture's oral, expressive storytelling tradition."
+  },
+
+  word_order: {
+    lessonTitle: "Freedom & Focus — Word Order in Greek",
+    greekTitle: "Η σειρά των λέξεων: ελευθερία και έμφαση",
+    tags: ["Grammar","C1","Syntax","Pragmatics"],
+    focus: "Greek has much freer word order than English because case endings, not position, show grammatical function. But this freedom is not randomness — word order in Greek encodes information structure: what is old/given information vs what is new/focused. Mastering word order is what separates advanced learners from near-native speakers.",
+    grammar: { title: "How Word Order Encodes Emphasis", points: [
+      { gk:"Η Μαρία αγαπά τον Γιώργη. / Τον Γιώργη αγαπά η Μαρία.", rom:"Maria loves Giorgis. / It's Giorgis that Maria loves.", note:"Both sentences are grammatically correct. The first is neutral; the second fronts the object (Γιώργη) for emphasis or contrast: 'It's Giorgis she loves, not someone else.'" },
+      { gk:"Ήρθε ο Νίκος. / Ο Νίκος ήρθε.", rom:"Nikos came (introducing new info). / Nikos came (confirming known info).", note:"Verb-first (ήρθε ο Νίκος) introduces new information or events. Subject-first (ο Νίκος ήρθε) treats Nikos as already established in the conversation." },
+      { gk:"Εγώ το έκανα. / Το έκανα εγώ.", rom:"I did it (stressed subject). / I did it (emphatic, contrastive).", note:"Explicit subject pronouns always add emphasis in Greek — unlike English, they are not required. Το έκανα εγώ especially implies 'not someone else'." },
+      { gk:"Χθες το είδα. / Το είδα χθες.", rom:"Yesterday I saw it (time is the topic). / I saw it yesterday (yesterday is new info).", note:"Adverbs of time and place can move to the front to become the topic, or stay at the end to be the focused new information." }
+    ], rule: "Greek default order is Subject-Verb-Object, but any element can be fronted to become the topic or focused. The most important principle: new, focused, or contrastive information tends to come LAST (or be fronted with clear prosodic stress). Old, given information tends to be earlier and unstressed." },
+    vocabulary: [
+      { gk:"μάλιστα", pron:"MA-lis-ta", pos:"adverb/particle", tr:"indeed, certainly, yes (emphatic)", ex:"Μάλιστα, το γνωρίζω πολύ καλά.", exTr:"Indeed, I know it very well." },
+      { gk:"ακριβώς", pron:"a-kri-VOS", pos:"adverb", tr:"exactly, precisely", ex:"Ακριβώς αυτό εννοούσα.", exTr:"That's exactly what I meant." },
+      { gk:"μόνο / μόνον", pron:"MO-no", pos:"adverb", tr:"only, just", ex:"Μόνο εκείνη το ξέρει.", exTr:"Only she knows it." },
+      { gk:"κιόλας", pron:"KIO-las", pos:"particle", tr:"already, even, too (informal intensifier)", ex:"Το είχα καταλάβει κιόλας.", exTr:"I had already figured it out." },
+      { gk:"και", pron:"ke", pos:"conjunction/particle", tr:"and, even, also (as focus particle)", ex:"Και ο διευθυντής το παραδέχθηκε!", exTr:"Even the director admitted it!" },
+      { gk:"τουλάχιστον", pron:"tu-LA-khis-ton", pos:"adverb", tr:"at least", ex:"Τουλάχιστον μας είπε την αλήθεια.", exTr:"At least he told us the truth." }
+    ],
+    passage: { title:"Το ξέχασα!", gk:"«Το ξέχασες;» «Εγώ; Ποτέ!» Αλλά το είχε ξεχάσει. Και μάλιστα, όχι μόνο αυτό — ολόκληρη τη συνάντηση. Της το είπε ακριβώς έτσι: «Ξέχασα τη συνάντηση». Εκείνη δεν μίλησε. Τουλάχιστον δεν θύμωσε. Αλλά τη συνάντηση δεν τη ξέχασε ποτέ εκείνη — μόνο αυτός.", tr:"'Did you forget it?' 'Me? Never!' But he had forgotten it. And indeed, not just that — the entire meeting. He told her exactly: 'I forgot the meeting.' She didn't speak. At least she didn't get angry. But the meeting — she never forgot it. Only he did.", note:"Notice the final sentence: αλλά τη συνάντηση δεν τη ξέχασε ποτέ εκείνη — μόνο αυτός. The object (τη συνάντηση) is fronted as a topic, then resumed by a clitic (τη) before the verb. This 'left dislocation' with clitic resumption is one of the most characteristic features of colloquial Greek and marks highly natural, native-like speech." },
+    exercises: [
+      { prompt:"Make this contrastive: 'Maria wrote the letter' (emphasise that it was Maria, not someone else).", answer:"Η Μαρία έγραψε το γράμμα. (with strong stress on Μαρία, or: Η Μαρία το έγραψε, εκείνη.)", hint:"Explicit subject pronoun or fronting + stress signals contrast in Greek." },
+      { prompt:"Translate with fronted time: 'Yesterday, Nikos called.' (Yesterday is the topic)", answer:"Χθες πήρε τηλέφωνο ο Νίκος.", hint:"Front χθες; verb-subject order introduces Nikos as new/focal info." },
+      { prompt:"What does the fronted object signal in: «Το βιβλίο το διάβασα, την εφημερίδα όχι.»?", answer:"Contrastive focus: 'The book I read (but not the newspaper).' The fronted object sets up a contrast.", hint:"Left dislocation with clitic resumption (το…το) marks topic; the contrast is expressed by juxtaposing the two." },
+      { prompt:"Translate: 'Even the teacher didn't know the answer.'", answer:"Και ο δάσκαλος δεν ήξερε την απάντηση.", hint:"Και used as a focus particle meaning 'even' — very common in colloquial Greek." }
+    ],
+    culture:"The freedom of Greek word order connects to one of the great achievements of ancient Greek rhetoric: the period (περίοδος), a long, carefully constructed sentence in which the key information is held until the very end, building suspense and emphasis. Demosthenes and Thucydides were masters of this technique. Modern Greek has loosened the rigid architectures of ancient prose, but the instinct remains: in a heated argument, a dramatic story, or a surprising announcement, Greeks intuitively save the most important information for last, letting word order do the emotional work."
+  }
+};
+
+var KEYS = Object.keys(LESSONS);
+
+function getLesson(t) {
+  if (t === "random") return LESSONS[KEYS[Math.floor(Math.random() * KEYS.length)]];
+  return LESSONS[t] || LESSONS[KEYS[0]];
+}
+
+function norm(s) {
+  return s.toLowerCase().replace(/[.,;!?*«»""''·]/g,"").replace(/\s+/g," ").trim();
+}
+
+function checkAnswer(i, correct) {
+  var inp = document.getElementById("ans"+i).value;
+  var fb = document.getElementById("fb"+i);
+  if (!inp.trim()) return;
+  var ok = norm(inp) === norm(correct);
+  fb.className = "feedback " + (ok ? "correct" : "wrong");
+  fb.textContent = ok ? "✓ Correct! " + correct : "✗ Answer: " + correct;
+}
+
+function toggleTr() {
+  var el = document.getElementById("passTr");
+  var btn = document.getElementById("trBtn");
+  var vis = el.style.display === "block";
+  el.style.display = vis ? "none" : "block";
+  btn.textContent = vis ? "Show translation" : "Hide translation";
+}
+
+function render(lesson) {
+  var tags = (lesson.tags||[]).map(function(t){ return '<span class="tag">'+t+'</span>'; }).join("");
+  var gpoints = (lesson.grammar.points||[]).map(function(p){
+    return '<div class="gbox"><div class="gk">'+p.gk+'</div><div class="rom">'+p.rom+'</div><div class="note">'+p.note+'</div></div>';
+  }).join("");
+  var vrows = (lesson.vocabulary||[]).map(function(v){
+    return '<div class="vrow"><div><div class="vgk">'+v.gk+'</div><div class="vpron">'+v.pron+' · '+v.pos+'</div></div><div><div class="vtr">'+v.tr+'</div><div class="vex">'+v.ex+'</div><div class="vextr">'+v.exTr+'</div></div></div>';
+  }).join("");
+  var exItems = (lesson.exercises||[]).map(function(ex,i){
+    return '<div class="ex-item"><div class="ex-prompt">'+(i+1)+'. '+ex.prompt+'</div><div class="ex-hint">💡 '+ex.hint+'</div><input class="ex-input" id="ans'+i+'" placeholder="Your answer…" onkeydown="if(event.key===\'Enter\')checkAnswer('+i+','+JSON.stringify(ex.answer)+')"><button class="check-btn" onclick="checkAnswer('+i+','+JSON.stringify(ex.answer)+')">Check</button><div class="feedback" id="fb'+i+'"></div></div>';
+  }).join("");
+  document.getElementById("output").innerHTML =
+    '<div class="card"><div class="slabel">Today\'s Lesson</div><div style="margin-bottom:10px">'+tags+'</div><div class="lesson-title">'+lesson.lessonTitle+'</div><div class="greek-subtitle">'+lesson.greekTitle+'</div><p class="prose">'+lesson.focus+'</p></div>'+
+    '<div class="card"><div class="slabel">Grammar & Usage</div><div class="grammar-h">'+lesson.grammar.title+'</div>'+gpoints+'<div class="rule-box">📌 '+lesson.grammar.rule+'</div></div>'+
+    '<div class="card"><div class="slabel">Vocabulary</div>'+vrows+'</div>'+
+    '<div class="card"><div class="slabel">Reading Passage</div><div class="pass-title">'+lesson.passage.title+'</div><p class="pass-text">'+lesson.passage.gk+'</p><button class="show-btn" id="trBtn" onclick="toggleTr()">Show translation</button><p class="pass-tr" id="passTr" style="display:none">'+lesson.passage.tr+'</p><div class="pass-note">📝 '+lesson.passage.note+'</div></div>'+
+    '<div class="card"><div class="slabel">Exercises</div>'+exItems+'</div>'+
+    '<div class="card accent"><div class="slabel">Cultural Note</div><p class="prose">'+lesson.culture+'</p></div>';
+}
+
+function generate() {
+  render(getLesson(topic));
+  document.getElementById("genBtn").textContent = "New Lesson";
+}
+
+generate();
+</script>
+</body>
+</html>
